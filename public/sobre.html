@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Como jogar RRT 3D — Cidade de Prazeres | Controles e modos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Saiba como jogar RRT 3D — Cidade de Prazeres: controles no teclado e no celular, missões, gangues, skins e o modo online. Abra o jogo e entre direto na cidade.">
+<meta name="keywords" content="RRT 3D, como jogar, controles, jogo de cidade aberta, jogo 3D navegador, jogo online, Studio E">
+<meta name="theme-color" content="#0d0f1a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="RRT 3D — Cidade de Prazeres">
+<meta property="og:title" content="Como jogar RRT 3D — Cidade de Prazeres">
+<meta property="og:description" content="Controles no teclado e no celular, missões, gangues, skins e o modo online do RRT 3D.">
+<meta property="og:image" content="https://abuabu-honta7yd.manus.space/capa.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Como jogar RRT 3D — Cidade de Prazeres">
+<meta name="twitter:description" content="Controles no teclado e no celular, missões, gangues, skins e o modo online do RRT 3D.">
+<meta name="twitter:image" content="https://abuabu-honta7yd.manus.space/capa.jpg">
+<link rel="canonical" href="https://abuabu-honta7yd.manus.space/sobre.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0f1a'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='30' font-weight='bold' text-anchor='middle' fill='%23ff3d71'%3ERRT%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0d0f1a; --bg-soft:#12172a; --panel:#1b1f33; --line:#2b3350;
+    --fg:#f4f4f8; --muted:#a5b0c7; --ac:#ff3d71; --cy:#35e0ff; --gold:#ffd166;
+    --radius:18px; --max:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 78% -8%, #ff3d7133, transparent 62%),
+      radial-gradient(760px 480px at 4% 8%, #35e0ff22, transparent 60%),
+      linear-gradient(180deg,#0d0f1a 0%,#0a0c15 60%,#080a12 100%);
+  }
+  a{color:inherit}
+  .wrap{width:min(var(--max),92vw); margin:0 auto}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* ---------- topo ---------- */
+  header.top{
+    position:sticky; top:0; z-index:20;
+    backdrop-filter:blur(14px);
+    background:#0b0e19cc; border-bottom:1px solid #ffffff12;
+  }
+  .top-in{
+    display:flex; align-items:center; gap:18px;
+    padding:12px 0; padding-top:calc(12px + env(safe-area-inset-top,0px));
+  }
+  .brand{display:flex; align-items:baseline; gap:10px; text-decoration:none}
+  .brand b{
+    font-size:26px; letter-spacing:6px; font-weight:900;
+    text-shadow:0 0 18px #ff3d7188;
+  }
+  .brand span{font-size:12px; letter-spacing:2px; color:var(--muted); text-transform:uppercase}
+  nav.top-nav{display:flex; gap:22px; margin-left:auto; font-size:14px}
+  nav.top-nav a{color:var(--muted); text-decoration:none; transition:color .2s}
+  nav.top-nav a:hover{color:var(--fg)}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    text-decoration:none; font-weight:800; border-radius:999px;
+    padding:12px 22px; border:2px solid var(--ac); color:#fff;
+    background:linear-gradient(180deg,#ff3d71,#c4124a);
+    box-shadow:0 10px 30px #ff3d7140; transition:transform .18s, box-shadow .18s;
+    letter-spacing:.4px;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 16px 40px #ff3d7160}
+  .btn.ghost{
+    background:transparent; border-color:#ffffff33; color:var(--fg);
+    box-shadow:none;
+  }
+  .btn.ghost:hover{border-color:var(--cy); box-shadow:0 10px 30px #35e0ff26}
+  .btn.sm{padding:9px 18px; font-size:14px}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; padding:64px 0 40px}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:12px; letter-spacing:2.4px; text-transform:uppercase;
+    color:var(--cy); border:1px solid #35e0ff55; border-radius:999px;
+    padding:6px 14px; background:#35e0ff12;
+  }
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--cy); box-shadow:0 0 10px var(--cy); animation:pulse 2.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  h1{font-size:clamp(46px,7vw,84px); line-height:.95; margin:20px 0 6px; letter-spacing:4px; font-weight:900}
+  h1 em{
+    font-style:normal; color:var(--ac);
+    text-shadow:0 0 26px #ff3d7166;
+  }
+  .hero h2{font-size:clamp(18px,2.4vw,26px); margin:0 0 18px; color:#dfe6f5; font-weight:600; letter-spacing:1px}
+  .hero p.lead{font-size:17px; color:var(--muted); max-width:52ch; margin:0 0 26px}
+  .cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:26px}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; padding:0; margin:0; list-style:none}
+  .chips li{
+    font-size:12.5px; color:#cfd8ea; border:1px solid var(--line);
+    background:#ffffff08; border-radius:999px; padding:6px 13px;
+  }
+  .frame{
+    position:relative; border-radius:22px; overflow:hidden;
+    border:1px solid #ffffff22; box-shadow:0 30px 90px #000c, 0 0 60px #ff3d7122;
+    aspect-ratio:16/9; background:#0a0d16;
+  }
+  .frame img{width:100%; height:100%; object-fit:cover; display:block}
+  .frame::after{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg,#0000 0 2px,#00000033 2px 4px);
+    opacity:.35; pointer-events:none;
+  }
+  .frame .tag{
+    position:absolute; left:14px; bottom:14px; z-index:2;
+    font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    background:#0b0e19cc; border:1px solid #ffffff22; border-radius:999px; padding:5px 12px;
+  }
+
+  /* ---------- seções ---------- */
+  section{padding:56px 0}
+  .sec-head{max-width:62ch; margin-bottom:30px}
+  .sec-head .kicker{font-size:12px; letter-spacing:2.6px; text-transform:uppercase; color:var(--ac); font-weight:800}
+  .sec-head h3{font-size:clamp(26px,3.6vw,38px); margin:8px 0 10px; letter-spacing:1px}
+  .sec-head p{color:var(--muted); margin:0}
+
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .card{
+    background:linear-gradient(160deg,#18213a,#0f1424);
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; inset:0 auto auto 0; width:100%; height:2px;
+    background:linear-gradient(90deg,var(--ac),transparent);
+  }
+  .card .ico{font-size:24px}
+  .card h4{margin:10px 0 8px; font-size:18px}
+  .card p{margin:0; color:var(--muted); font-size:14.5px}
+
+  .controls{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .panel{
+    background:#10162799; border:1px solid var(--line); border-radius:var(--radius); padding:26px;
+  }
+  .panel h4{margin:0 0 4px; font-size:20px; display:flex; align-items:center; gap:10px}
+  .panel .sub{color:var(--muted); font-size:13.5px; margin:0 0 18px}
+  .rows{display:grid; gap:10px}
+  .row{
+    display:grid; grid-template-columns:minmax(120px,auto) 1fr; gap:14px; align-items:center;
+    padding:10px 0; border-bottom:1px dashed #ffffff14;
+  }
+  .row:last-child{border-bottom:0}
+  .keys{display:flex; flex-wrap:wrap; gap:6px}
+  kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+    background:#1d2540; border:1px solid #3a4467; border-bottom-width:3px;
+    border-radius:7px; padding:3px 9px; color:#e8eeff; min-width:26px; text-align:center;
+  }
+  .row span{color:var(--muted); font-size:14.5px}
+
+  .online{
+    display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:center;
+    background:linear-gradient(135deg,#132033,#0d1120);
+    border:1px solid #35e0ff33; border-radius:22px; padding:32px;
+  }
+  .online ul{margin:0; padding-left:20px; color:var(--muted)}
+  .online ul li{margin-bottom:8px}
+  .badge{
+    display:inline-block; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:#9ff2ff; background:#0c526a55; border:1px solid #48d8ff; border-radius:999px;
+    padding:5px 12px; margin-bottom:14px; font-weight:800;
+  }
+
+  .final{
+    text-align:center; padding:64px 24px; border-radius:26px; margin:20px 0 60px;
+    background:
+      radial-gradient(600px 300px at 50% 0%, #ff3d7133, transparent 70%),
+      linear-gradient(180deg,#161d33,#0c101c);
+    border:1px solid #ff3d7144;
+  }
+  .final h3{font-size:clamp(28px,4.4vw,44px); margin:0 0 10px; letter-spacing:2px}
+  .final p{color:var(--muted); margin:0 auto 24px; max-width:46ch}
+
+  footer{
+    border-top:1px solid #ffffff12; padding:26px 0 calc(26px + env(safe-area-inset-bottom,0px));
+    color:var(--muted); font-size:13.5px;
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;
+  }
+  footer a{color:#cfd8ea; text-decoration:none; border-bottom:1px dotted #cfd8ea66}
+
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.on{opacity:1; transform:none}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr; gap:32px; padding-top:40px}
+    .cards{grid-template-columns:1fr}
+    .controls{grid-template-columns:1fr}
+    .online{grid-template-columns:1fr; padding:24px}
+    nav.top-nav{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1; transform:none; transition:none}
+    .dot{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html"><b>RRT</b><span>3D</span></a>
+    <nav class="top-nav">
+      <a href="#jogo">O jogo</a>
+      <a href="#controles">Controles</a>
+      <a href="#online">Online</a>
+      <a href="#requisitos">Requisitos</a>
+    </nav>
+    <a class="btn sm" href="index.html">▶ Jogar</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow"><i class="dot"></i> Studio E · cidade aberta 3D</span>
+      <h1>RRT <em>3D</em></h1>
+      <h2>Cidade de Prazeres</h2>
+      <p class="lead">Uma cidade inteira para explorar direto no navegador: ande pelas ruas, dirija,
+        cumpra missões do Tio Zé, monte sua gangue, troque de skin e encontre outros jogadores no modo online.
+        Sem instalar nada.</p>
+      <div class="cta-row">
+        <a class="btn" href="index.html">▶ Entrar no RRT</a>
+        <a class="btn ghost" href="#controles">Ver controles</a>
+      </div>
+      <ul class="chips">
+        <li>🌆 Cidade aberta</li>
+        <li>📋 Missões e história</li>
+        <li>🛡️ Gangues</li>
+        <li>👕 Skins e poderes</li>
+        <li>🌐 Modo online</li>
+      </ul>
+    </div>
+    <div class="frame">
+      <img src="capa.jpg" alt="Cidade neon do RRT 3D ao anoitecer, com personagens e carro na rua" width="1600" height="900">
+      <span class="tag">Cidade de Prazeres · noite</span>
+    </div>
+  </div>
+
+  <section id="jogo" class="reveal">
+    <div class="sec-head">
+      <span class="kicker">O que tem na cidade</span>
+      <h3>Um mundo aberto feito para você criar sua própria história</h3>
+      <p>O RRT 3D roda em Three.js, o mesmo motor usado em jogos 3D para web, e foi feito para funcionar bem tanto no computador quanto no celular.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="ico">🌆</div>
+        <h4>Cidade aberta</h4>
+        <p>Ruas, avenidas, praias e pontos marcados no minimapa. Ande a pé ou pegue um veículo e saia explorando sem rumo.</p>
+      </article>
+      <article class="card">
+        <div class="ico">📋</div>
+        <h4>Missões e progresso</h4>
+        <p>Fale com o NPC de missões, aceite o trabalho, cumpra o objetivo e receba a recompensa. O progresso fica salvo no seu aparelho.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🛡️</div>
+        <h4>Gangues, skins e poderes</h4>
+        <p>Crie sua gangue, recrute NPCs, desbloqueie personagens jogando a história e use os poderes de cada skin.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="controles" class="reveal">
+    <div class="sec-head">
+      <span class="kicker">Como jogar</span>
+      <h3>Controles no teclado e no celular</h3>
+      <p>No computador o jogo usa o teclado. No celular aparecem sozinhos o direcional na esquerda e os botões na direita.</p>
+    </div>
+    <div class="controls">
+      <div class="panel">
+        <h4>⌨️ No computador</h4>
+        <p class="sub">Clique na tela do jogo antes de usar as teclas.</p>
+        <div class="rows">
+          <div class="row"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span>Andar, correr e dirigir</span></div>
+          <div class="row"><div class="keys"><kbd>E</kbd></div><span>Ação: entrar e sair do carro, falar com NPCs, interagir</span></div>
+          <div class="row"><div class="keys"><kbd>Q</kbd></div><span>Trocar de arma</span></div>
+          <div class="row"><div class="keys"><kbd>[</kbd><kbd>]</kbd></div><span>Usar os poderes da skin</span></div>
+          <div class="row"><div class="keys"><kbd>O</kbd><kbd>X</kbd><kbd>S</kbd><kbd>T</kbd></div><span>Sequências de segredos (○ ✕ □ △)</span></div>
+          <div class="row"><div class="keys"><kbd>P</kbd><kbd>0</kbd></div><span>Abrir o painel ADM</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>📱 No celular</h4>
+        <p class="sub">Controles na tela, no estilo de um console portátil.</p>
+        <div class="rows">
+          <div class="row"><div class="keys"><kbd>◀ ▲ ▼ ▶</kbd></div><span>Direcional para andar e dirigir</span></div>
+          <div class="row"><div class="keys"><kbd>△</kbd></div><span>Entrar, sair e interagir</span></div>
+          <div class="row"><div class="keys"><kbd>✕</kbd></div><span>Ação rápida</span></div>
+          <div class="row"><div class="keys"><kbd>□</kbd><kbd>○</kbd></div><span>Ações e recrutar gangue</span></div>
+          <div class="row"><div class="keys"><kbd>L1</kbd><kbd>L2</kbd></div><span>Trocar de arma</span></div>
+          <div class="row"><div class="keys"><kbd>R1</kbd><kbd>R2</kbd></div><span>Poderes da skin</span></div>
+          <div class="row"><div class="keys"><kbd>GRAU</kbd><kbd>PASS.</kbd></div><span>Manobras no veículo e trocar de passageiro</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="online" class="reveal">
+    <div class="online">
+      <div>
+        <span class="badge">🌐 Central online</span>
+        <h3 style="margin:0 0 10px; font-size:26px">Jogue com seus amigos na mesma cidade</h3>
+        <p style="color:var(--muted); margin:0 0 14px">O modo online conecta os jogadores direto pelo navegador, sem servidor próprio. Abra o jogo em outro aparelho e entre na mesma cidade.</p>
+        <ul>
+          <li>Veja os outros jogadores andando pela cidade em tempo real</li>
+          <li>Chat de texto e voz entre os jogadores conectados</li>
+          <li>O microfone só funciona quando o site está aberto em <b>https</b></li>
+          <li>Precisa de internet estável para todos os participantes</li>
+        </ul>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        <a class="btn" href="index.html">▶ Jogar agora</a>
+        <a class="btn ghost" href="index.html">Abrir o modo online no jogo</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="requisitos" class="reveal">
+    <div class="sec-head">
+      <span class="kicker">Requisitos</span>
+      <h3>O que você precisa para rodar</h3>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="ico">🧭</div>
+        <h4>Um navegador atualizado</h4>
+        <p>Chrome, Edge, Firefox, Safari ou o navegador do seu celular, com WebGL ativado.</p>
+      </article>
+      <article class="card">
+        <div class="ico">📶</div>
+        <h4>Internet</h4>
+        <p>O jogo carrega as bibliotecas Three.js e PeerJS pela internet. O modo online também depende dela.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🔊</div>
+        <h4>Fone ou caixa de som</h4>
+        <p>Para ouvir o jogo e usar a voz no modo online. O navegador pede permissão do microfone.</p>
+      </article>
+    </div>
+  </section>
+
+  <div class="final reveal">
+    <h3>A cidade está aberta</h3>
+    <p>Crie sua conta, escolha seu personagem e comece pela missão do Tio Zé.</p>
+    <a class="btn" href="index.html">▶ Entrar no RRT</a>
+  </div>
+</main>
+
+<footer class="wrap">
+  <span>RRT 3D — Cidade de Prazeres · feito pelo <b>Studio E</b></span>
+  <span><a href="index.html">Jogar</a> · <a href="https://github.com/canetacanetinha65-droid/Abuabu" target="_blank" rel="noopener">Código no GitHub</a></span>
+</footer>
+
+<script>
+  const items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("on");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((el) => io.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add("on"));
+  }
+</script>
+</body>
+</html>
