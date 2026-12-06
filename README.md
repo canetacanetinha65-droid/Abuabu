@@ -2,7 +2,7 @@
 
 Site estático que publica o jogo **RRT 3D — Cidade de Prazeres**, feito pelo **Studio E**.
 
-Site online: https://abuabu-honta7yd.manus.space
+**Jogue agora:** https://abuabu-honta7yd.manus.space
 
 - `index.html` — o jogo completo (Three.js r128 + PeerJS via CDN), em tela cheia.
 - `sobre.html` — página de apresentação com instruções de controle e modos de jogo.
@@ -22,3 +22,9 @@ Abra http://localhost:3000.
 
 Site estático: nenhum passo de build (`command: "true"`, saída na raiz).
 O jogo precisa de internet para carregar o Three.js e o PeerJS dos CDNs.
+
+## GitHub Pages (opcional)
+
+Os arquivos do site já ficam na raiz do repositório, prontos para o Pages:
+**Settings → Pages → Source: Deploy from a branch → Branch: `main` → Folder: `/ (root)` → Save**.
+O endereço fica https://canetacanetinha65-droid.github.io/Abuabu/.
