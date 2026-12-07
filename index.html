@@ -43,6 +43,9 @@ button{background:var(--pn);color:var(--fg);border:2px solid var(--ac);border-ra
 #cl{left:0;transform-origin:bottom left}#cr{right:0;transform-origin:bottom right}.cl *{pointer-events:auto}
 .st{position:absolute;border-radius:50%;background:#ffffff22;border:2px solid #fff5;touch-action:none}
 .st i{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:#fff7;pointer-events:none}
+#sR.wheelie-mode{background:#b45309cc;border:3px solid #ffd166;box-shadow:0 0 18px #ffb300aa}
+#sR.wheelie-mode i{left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:transparent;color:#fff;font-style:normal;font-size:54px;font-weight:1000;text-shadow:0 2px 5px #000;transform:none!important}
+#sR.wheelie-mode i:after{content:'⬆';}
 .pb{position:absolute;display:flex;align-items:center;justify-content:center;background:#ffffff2a;border:2px solid #fff6;color:#fff;font-weight:bold;font-size:18px;touch-action:none;box-sizing:border-box}
 .f{width:42px;height:42px;border-radius:50%}.d{width:36px;height:36px;border-radius:7px}.sh{width:60px;height:32px;border-radius:8px;font-size:14px}
 #ss{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:50%;transform:translateX(-50%);display:none;z-index:4}
@@ -60,19 +63,61 @@ button{background:var(--pn);color:var(--fg);border:2px solid var(--ac);border-ra
 #skins button{font-size:14px}
 @media(max-width:520px){#skinGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.skinCard{padding:8px}}
 #invBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:5;display:none;background:#173b52;border:2px solid #7dd3fc;color:#fff;font-weight:900}
+#rankBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 148px);z-index:5;display:none;background:#3b2b16;border:2px solid #ffd166;color:#fff;font-weight:900}
 #cfgBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 102px);z-index:5;display:none;background:#26364d;border:2px solid #b0bec5;color:#fff;font-weight:900}
 #chatBtn,#micBtn{position:fixed;left:8px;z-index:5;display:none;width:44px;height:44px;padding:0;font-size:20px;border-radius:50%;background:#173b52;border:2px solid #7dd3fc}
 #chatBtn{top:44%}#micBtn{top:calc(44% + 52px)}
 #chatFeed{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:min(420px,70vw);z-index:3;pointer-events:none;font-size:13px;text-shadow:0 1px 3px #000;text-align:left}
 #chatFeed div,#chatLog div{padding:2px 6px;margin-top:2px;background:#0009;border-radius:6px;word-break:break-word}
+#kiteBtn{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 188px);z-index:20;display:none;margin:0;padding:8px 10px;background:linear-gradient(135deg,#087f8c,#174a83);border:2px solid #8be9fd;color:white;font-weight:900}#kiteUseBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 236px);z-index:20;display:none;margin:0;padding:10px 12px;background:linear-gradient(135deg,#16a34a,#087f8c);border:2px solid #bbf7d0;color:white;font-weight:1000;box-shadow:0 4px 16px #0009}
+#kiteShop{z-index:24;background:rgba(5,12,25,.96)}#kitePanel{width:min(560px,94vw);max-height:86vh;overflow:auto;padding:16px;border:2px solid #80deea;border-radius:18px;background:linear-gradient(145deg,#102c43,#101426);box-shadow:0 18px 60px #000b}
+.kiteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kiteItem{padding:10px;border:1px solid #5b7895;border-radius:12px;background:#17263a;text-align:left}.kiteItem b{display:block}.kiteItem small{display:block;opacity:.8;margin:4px 0}.kiteItem button{width:100%;margin:4px 0 0;padding:8px;font-size:13px}
+#kiteControls{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:21;display:none;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px 42px;gap:5px;touch-action:none}
+#kiteControls button{margin:0;padding:0;border:2px solid #b7f4ff;background:#075985dd;color:white;font-size:24px;font-weight:1000;border-radius:12px;touch-action:none;box-shadow:0 3px 10px #0008}
+#kiteControls button:active{background:#0e9fbb}#kiteCut{grid-column:1/4;grid-row:4;background:#b91c1cdd;border-color:#fecaca;font-size:13px;display:none}#kiteUp{grid-column:2}#kiteLeft{grid-column:1;grid-row:2}#kiteDown{grid-column:2;grid-row:2}#kiteRight{grid-column:3;grid-row:2}#kiteStop{grid-column:2;grid-row:3;font-size:14px}
 .adm{color:#ffd166}.sys{color:#9ff2ff}
 #chatBox{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:min(440px,94vw);z-index:7;display:none;flex-direction:column;background:#0b1220ee;border:2px solid #7dd3fc;border-radius:12px;padding:8px}
 #chatLog{max-height:30vh;overflow:auto;font-size:13px;text-align:left}
 .crow{display:flex;gap:4px;margin-top:6px}.crow input{flex:1;min-width:0;font-size:16px;padding:8px;border-radius:8px;border:2px solid #7dd3fc;background:#1b1f33;color:#fff}.crow button{margin:0;padding:6px 10px}
 #onl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:3;font:700 12px sans-serif;background:#0b1220cc;border:1px solid #7dd3fc;border-radius:10px;padding:3px 8px;display:none;pointer-events:none}
 #gmsg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:8;display:none;max-width:90vw;padding:12px 18px;border-radius:14px;background:linear-gradient(135deg,#5b1dff,#c2185b);border:2px solid #ffd166;color:#fff;font-size:18px;text-align:center;box-shadow:0 0 24px #8b5cff;pointer-events:none}
+
+/* --- Ajuste de interface: separar menus, mapa e controles de toque --- */
+#skinBtn,#invBtn,#cfgBtn,#rankBtn,#chatBtn,#micBtn,#admSide{pointer-events:auto;touch-action:manipulation;z-index:20}
+#skinBtn{top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;margin:0;padding:7px 10px;font-size:13px}
+#invBtn{top:calc(env(safe-area-inset-top,0px) + 48px);right:8px;margin:0;padding:7px 10px;font-size:13px}
+#cfgBtn{top:calc(env(safe-area-inset-top,0px) + 88px);right:8px;margin:0;padding:7px 10px;font-size:13px;min-width:42px}
+#rankBtn{top:calc(env(safe-area-inset-top,0px) + 128px);right:8px;margin:0;padding:7px 10px;font-size:13px}
+#miniMap{top:calc(env(safe-area-inset-top,0px) + 112px);left:8px;right:auto;bottom:auto;transform:none;width:76px;height:76px;z-index:1;opacity:.78;border-width:1px}
+#chatBtn,#micBtn{left:8px;top:calc(env(safe-area-inset-top,0px) + 54px);margin:0;z-index:20}
+#micBtn{top:calc(env(safe-area-inset-top,0px) + 104px)}
+#robBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:25;display:none;padding:10px 18px;border:2px solid #ffd166;border-radius:12px;background:#8b1e2d;color:#fff;font-weight:900;box-shadow:0 4px 16px #0009;touch-action:manipulation}
+#admSide{top:calc(env(safe-area-inset-top,0px) + 158px);right:8px;transform:none;writing-mode:horizontal-tb;letter-spacing:0;padding:7px 9px;font-size:11px}
+.cl{z-index:10}
+.cl .pb,.cl .st{touch-action:none}
+#ss{z-index:11}
+button,.pb{ -webkit-tap-highlight-color:transparent }
+@media(max-width:520px){
+ #skinBtn,#invBtn,#cfgBtn,#rankBtn{font-size:11px;padding:6px 8px;max-width:112px}
+ #miniMap{width:64px;height:64px;top:calc(env(safe-area-inset-top,0px) + 112px);left:8px;opacity:.72}
+ #chatBtn,#micBtn{width:38px;height:38px;font-size:17px}
+ #admSide{font-size:10px;padding:6px 7px}
+ .cl{width:190px;height:285px}
+ #cl .st{transform:scale(.88);transform-origin:bottom left}
+ #cr .st{transform:scale(.88);transform-origin:bottom right}
+ #cr .pb{transform:scale(.92);transform-origin:bottom right}
+ #cl .pb{transform:scale(.92);transform-origin:bottom left}
+ #bWheel{right:8px!important;bottom:270px!important}
+ #bPass{right:8px!important;bottom:306px!important}
+}
+@media(max-height:650px){
+ .cl{height:245px}
+ #cl .st,#cr .st{transform:scale(.78)}
+ #bT{bottom:164px!important}#bX{bottom:108px!important}#bS{bottom:136px!important}#bO{bottom:136px!important}
+ #bL1{bottom:184px!important}#bL2{bottom:218px!important}#bWheel{bottom:248px!important}#bPass{bottom:280px!important}
+}
 </style><style>#launch .launch-about{display:inline-block;margin-top:14px;color:#9fd6ff;font-size:13px;text-decoration:none;border-bottom:1px dotted #9fd6ff88}#launch .launch-about:hover{color:#fff;border-color:#fff}</style></head><body>
-<canvas id=c></canvas><button id="admSide" type="button">ADM PAINEL</button><button id="skinBtn" type="button">👕 SKINS</button><button id="invBtn" type="button">🎒 INVENTÁRIO</button><button id="cfgBtn" type="button">⚙</button><button id="chatBtn" type="button">💬</button><button id="micBtn" type="button">🔇</button><div id="gmsg"></div><div id="onl"></div><div id="chatFeed"></div><div id="chatBox"><div id="chatLog"></div><div class="crow"><input id="chatIn" maxlength="200" placeholder="Mensagem..." autocomplete="off"><button id="chatSend">➤</button><button id="chatNet">🌐</button><button id="chatX">✖</button></div></div><div id=h></div><canvas id="miniMap" width="180" height="180"></canvas><div class="ov" id="story"></div><div id=t></div><div id=hint></div><div id=ar>➤</div><div id=vg></div><div id=wst>WASTED</div>
+<canvas id=c></canvas><button id="admSide" type="button">ADM PAINEL</button><button id="skinBtn" type="button">👕 SKINS</button><button id="invBtn" type="button">🎒 INVENTÁRIO</button><button id="cfgBtn" type="button">⚙</button><button id="rankBtn" type="button">🏆 RANK</button><button id="kiteBtn" type="button">🪁 LOJA DE PIPAS</button><button id="kiteUseBtn" type="button">🪁 USAR PIPA</button><button id="chatBtn" type="button">💬</button><button id="micBtn" type="button">🔇</button><div id="gmsg"></div><div id="onl"></div><div id="chatFeed"></div><div id="chatBox"><div id="chatLog"></div><div class="crow"><input id="chatIn" maxlength="200" placeholder="Mensagem..." autocomplete="off"><button id="chatSend">➤</button><button id="chatNet">🌐</button><button id="chatX">✖</button></div></div><div id=h></div><canvas id="miniMap" width="180" height="180"></canvas><div class="ov" id="story"></div><div id=t></div><div id=hint></div><button id="robBtn" type="button">💰 ROUBAR</button><div id=ar>➤</div><div id=vg></div><div id=wst>WASTED</div>
 <div class=cl id=cl>
 <div class=st id=sL style="left:10px;bottom:6px;width:130px;height:130px"><i></i></div>
 <div class="pb d" id=dU style="left:46px;bottom:218px">▲</div><div class="pb d" id=dD style="left:46px;bottom:146px">▼</div><div class="pb d" id=dL style="left:10px;bottom:182px">◀</div><div class="pb d" id=dR style="left:82px;bottom:182px">▶</div>
@@ -80,15 +125,18 @@ button{background:var(--pn);color:var(--fg);border:2px solid var(--ac);border-ra
 <div class=cl id=cr>
 <div class=st id=sR style="right:10px;bottom:6px;width:110px;height:110px"><i></i></div>
 <div class="pb f" id=bT style="right:62px;bottom:196px;color:#4caf50">△</div><div class="pb f" id=bX style="right:62px;bottom:128px;color:#42a5f5">✕</div><div class="pb f" id=bS style="right:96px;bottom:162px;color:#f48fb1">□</div><div class="pb f" id=bO style="right:28px;bottom:162px;color:#ef5350">○</div>
-<div class="pb sh" id=bR1 style="right:10px;bottom:226px">R1</div><div class="pb sh" id=bR2 style="right:10px;bottom:266px">R2</div><div class="pb sh" id=bWheel style="right:10px;bottom:306px;width:70px;background:#b45309">GRAU</div><div class="pb sh" id=bPass style="right:10px;bottom:344px;width:70px;background:#2563eb">PASS.</div></div>
-<div id=ss><div class=pb id=sel>SELECT</div><div class=pb id=sta>START</div></div>
-<div class="ov" id="launch" style="display:flex"><div class="launch-card"><div class="launch-logo">RRT</div><div class="launch-sub">LANÇAMENTO</div><p class="launch-credit">Feito pelo <b>Studio E</b></p><p class="launch-online">🌐 CENTRAL ONLINE • GANGUES • CIDADE ABERTA</p><p>Uma cidade para explorar, construir sua gangue, completar missões e viver sua própria história.</p><button id="launchEnter">ENTRAR NO RRT</button><p style="font-size:11px;color:#91a4c4">Crie sua conta para começar • Seu progresso fica salvo neste aparelho</p><a class="launch-about" href="sobre.html">📖 Sobre o jogo e controles</a></div></div><div class=ov id=auth style="display:none"><div class="authbox"><h1 style="font-size:46px">RRT</h1><h2>Conta obrigatória</h2><p>Crie um perfil local ou entre para jogar. Não use sua senha de outros aplicativos.</p><input id="authUser" maxlength="18" autocomplete="username" placeholder="Nome de usuário"><input id="authPass" type="password" maxlength="40" autocomplete="current-password" placeholder="Senha (mínimo 4 caracteres)"><button id="authCreate">Criar conta</button><button id="authLogin">Entrar</button><p id="authMsg" style="font-size:12px;opacity:.8">As contas desta versão ficam salvas somente neste navegador/aparelho.</p><button id="authOnline">🌐 Sobre o modo online</button></div></div><div class=ov id=ti><h1>RRT</h1><h2>Cidade de Prazeres 3D</h2><p style="color:#9fd6ff;font-weight:800">LANÇAMENTO • STUDIO E</p><p>Campanha urbana cinematográfica • Missões com carros, rivais e objetivos • Cidade 16×16 expandida • Dia e noite dinâmicos • Academia Power • Quadras jogáveis • Skins Naruto/JJK com poderes (L1 L2 R1 R2) • Roubo + Crime • Gangue • Quadras • Namoro</p><p id="signedUser" style="color:#9de6ff"></p><button id=pl>▶ Play</button><button id="onlineBtn" style="border-color:#7dd3fc;font-weight:900">🌐 JOGAR ONLINE</button><button id="gangBtn">🛡️ Gangues</button><button id=cf>⚙ Configurações</button><p style="font-size:12px;opacity:.7">Descubra combinações secretas durante o jogo • Academia: treino de força e velocidade • □ interagir/roubar • ○ namorar/arma • △ atacar/atirar • L1 L2 R1 R2 = poderes da skin • △ / Espaço = socar ou atirar • □ / E = interagir • Shift correr • C pular</p><p style="font-size:12px;color:#ffd166">△: segure para socar ou atirar • Hora e clima dinâmicos • Inventário no botão 🎒</p></div>
+<div class="pb sh" id=bWheel style="display:flex;right:10px;bottom:306px;width:76px;background:#b45309;border:2px solid #ffd166;box-shadow:0 0 12px #b45309;color:#fff;z-index:8">🏍️ GRAU</div><div class="pb sh" id=bPass style="right:10px;bottom:344px;width:70px;background:#2563eb">PASS.</div></div>
+<div id="kiteShop" class="ov"></div><div id="kiteControls"><button id="kiteUp">⬆️</button><button id="kiteLeft">⬅️</button><button id="kiteDown">⬇️</button><button id="kiteRight">➡️</button><button id="kiteStop">PARAR</button><button id="kiteCut">✂️ CORTAR PIPA</button></div><div id=ss><div class=pb id=sel>SELECT</div><div class=pb id=sta>START</div></div>
+<div class="ov" id="launch" style="display:flex"><div class="launch-card"><div class="launch-logo">RRT</div><div class="launch-sub">LANÇAMENTO</div><p class="launch-credit">Feito pelo <b>Studio E</b></p><p class="launch-online">🌐 CENTRAL ONLINE • GANGUES • CIDADE ABERTA</p><p>Uma cidade para explorar, construir sua gangue, completar missões e viver sua própria história.</p><button id="launchEnter">ENTRAR NO RRT</button><p style="font-size:11px;color:#91a4c4">Crie sua conta para começar • Seu progresso fica salvo neste aparelho</p><a class="launch-about" href="sobre.html">📖 Sobre o jogo e controles</a></div></div><div class=ov id=auth style="display:none"><div class="authbox"><h1 style="font-size:46px">RRT</h1><h2>Conta obrigatória</h2><p>Crie um perfil local ou entre para jogar. Não use sua senha de outros aplicativos.</p><input id="authUser" maxlength="18" autocomplete="username" placeholder="Nome de usuário"><input id="authPass" type="password" maxlength="40" autocomplete="current-password" placeholder="Senha (mínimo 4 caracteres)"><button id="authCreate">Criar conta</button><button id="authLogin">Entrar</button><p id="authMsg" style="font-size:12px;opacity:.8">As contas desta versão ficam salvas somente neste navegador/aparelho.</p><button id="authOnline">🌐 Sobre o modo online</button></div></div><div class=ov id=ti><h1>RRT</h1><h2>Cidade de Prazeres 3D</h2><p style="color:#9fd6ff;font-weight:800">LANÇAMENTO • STUDIO E</p><p>Campanha urbana cinematográfica • Missões com carros, rivais e objetivos • Cidade 16×16 expandida • Dia e noite dinâmicos • Academia Power • Quadras jogáveis • Skins Naruto/JJK com poderes (L1 L2 R1 R2) • Roubo + Crime • Gangue • Quadras • Namoro</p><p id="signedUser" style="color:#9de6ff"></p><button id=pl>▶ Play</button><button id="onlineBtn" style="border-color:#7dd3fc;font-weight:900">🌐 JOGAR ONLINE</button><button id="gangBtn">🛡️ Gangues</button><button id="rankMenuBtn">🏆 Rankings</button><button id=cf>⚙ Configurações</button><p style="font-size:12px;opacity:.7">Descubra combinações secretas durante o jogo • Academia: treino de força e velocidade • □ interagir/roubar • ○ namorar/arma • △ atacar/atirar • L1 L2 = poderes da skin • △ / Espaço = socar ou atirar • □ / E = interagir • Shift correr • C pular</p><p style="font-size:12px;color:#ffd166">△: segure para socar ou atirar • Hora e clima dinâmicos • Inventário no botão 🎒</p></div>
 <div class=ov id=ch></div><div class=ov id=cg></div><div class=ov id=skins></div><div class=ov id=m></div><div class=ov id=a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),R=Math.random,PI=Math.PI,S=400,WS=6400,show=(i,v=1)=>$(i).style.display=v?'flex':'none';
-let missionOk=false,QN=null;const QX=900,QY=885;let activeAccount='';const accountStoreKey='rrt_accounts_v1',saveKey=()=>`rrt3_v2_${activeAccount||'guest'}`;let autoSaveClock=0;let gangName='';let gangSavedCount=0;const gangKey=()=>`rrt_gang_${activeAccount||'guest'}`;
+let missionOk=false,QN=null;const QX=900,QY=885;function flashSave(){try{let e=document.getElementById('asv');if(!e){e=document.createElement('div');e.id='asv';e.style.cssText='position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:9;font:700 11px sans-serif;color:#9ff2ff;background:#0b1220cc;border-radius:8px;padding:2px 7px;pointer-events:none;opacity:0;transition:opacity .4s';e.textContent='💾 salvo';document.body.appendChild(e)}e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},1200)}catch{}}let activeAccount='';const accountStoreKey='rrt_accounts_v1',saveKey=()=>`rrt3_v2_${activeAccount||'guest'}`;let autoSaveClock=0;let gangName='';let gangSavedCount=0;let playSeconds=0;const statsKey='rrt_global_stats_v1';const gangKey=()=>`rrt_gang_${activeAccount||'guest'}`;
+function readStats(){try{return JSON.parse(localStorage.getItem(statsKey)||'{}')}catch{return {}}}
+function saveStats(){if(!activeAccount)return;const all=readStats();all[activeAccount]={nick:activeAccount,seconds:Math.floor(playSeconds),money:Math.floor((P?.$||0)+(P?.bank||0))};try{localStorage.setItem(statsKey,JSON.stringify(all))}catch{}}
+function showRanks(){const all=Object.values(readStats());const times=[...all].sort((a,b)=>(b.seconds||0)-(a.seconds||0)).slice(0,10);const cash=[...all].sort((a,b)=>(b.money||0)-(a.money||0)).slice(0,10);const rows=(arr,key,fmt)=>arr.map((x,i)=>`<p>${i+1}º <b>${esc(x.nick)}</b> — ${fmt(x[key]||0)}</p>`).join('')||'<p>Sem jogadores registrados.</p>';const c=$('cg');M=1;show('cg');c.innerHTML=`<div id="gangCard"><h2>🏆 RANKINGS RRT</h2><h3>⏱️ Mais tempo no jogo</h3>${rows(times,'seconds',v=>Math.floor(v/3600)+'h '+Math.floor(v%3600/60)+'min')}<hr><h3>💰 Mais dinheiro (carteira + banco)</h3>${rows(cash,'money',v=>'$'+Math.floor(v))}<p style="font-size:12px;opacity:.7">Ranking salvo neste navegador/aparelho. Um ranking entre aparelhos precisa de servidor online.</p><button id="rankClose">VOLTAR</button></div>`;$('rankClose').onclick=()=>{show('cg',0);M=0;if(!run)show('ti',1)}}
 let W,H;const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,2,4500);
 sc.background=new THREE.Color(0x9fd0ff);sc.fog=new THREE.Fog(0x9fd0ff,500,2400);
 const hl=new THREE.HemisphereLight(0xdfeeff,0x555566,1),dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(300,600,200);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);dl.shadow.camera.left=-3200;dl.shadow.camera.right=3200;dl.shadow.camera.top=3200;dl.shadow.camera.bottom=-3200;dl.shadow.camera.near=1;dl.shadow.camera.far=8000;dl.shadow.bias=-0.00035;dl.target.position.set(2800,0,2800);sc.add(dl.target);sc.add(hl,dl);
@@ -123,16 +171,20 @@ if(sp){bx(34,44,2,'#ffd54f',i*S+250,22,(j+1)*S-17,sc);sign(sp[3],x+150,h+26,z+15
 const JX=4000,JZ=4000;bx(800,1,520,'#454857',JX+400,.5,JZ+260,sc);[[800,0,260,10,520],[800,0,-0,800,10]].length;
 bx(800,70,10,'#777',JX+400,35,JZ,sc);bx(800,70,10,'#777',JX+400,35,JZ+520,sc);bx(10,70,520,'#777',JX,35,JZ+260,sc);bx(10,70,520,'#777',JX+800,35,JZ+260,sc);
 bx(80,14,40,'#8d6e63',JX+130,7,JZ+420,sc);sign('Trabalho',JX+130,50,JZ+420,110);{const d=new THREE.Mesh(new THREE.CylinderGeometry(24,24,1,16),mat('#000'));d.position.set(JX+700,1,JZ+130);sc.add(d)}sign('Túnel',JX+700,50,JZ+130,90);
-const solid=(x,y)=>{if(x<0||y<0||x>=WS||y>=WS||x>=5400)return 1;if(x%S<100||y%S<100)return 0;const m=map[y/S|0][x/S|0];return m!='p'&&m!='air'};
+const solid=(x,y)=>{if(x<0||y<0||x>=WS||y>=WS||x>=5400)return 1;if(x%S<100||y%S<100)return 0;const i=x/S|0,j=y/S|0,m=map[j][i];
+// Entrada das casas: corredor largo e área livre ao redor da porta frontal.
+const house=SPC.find(sp=>sp[0].startsWith('casa')&&sp[1]===i&&sp[2]===j);
+if(house){const dx=x-(house[1]*S+250),dy=y-(house[2]*S+282);if(Math.abs(dx)<105&&dy>-90&&dy<155)return 0;}
+return m!='p'&&m!='air'};
 const free=(x,y,r=7)=>!(solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r));
 const bh=(x,y)=>solid(x,y)?(BH[y/S|0]?.[x/S|0]|0):0;
 const rp=()=>R()<.5?[(R()*16|0)*S+20+R()*60,R()*(WS-100)+50]:[R()*(WS-100)+50,(R()*16|0)*S+20+R()*60];
-const VT={c:{s:340},m:{s:440},h:{s:380,f:1},p:{s:620,f:1},b:{s:220},t:{s:360}};
+const VT={c:{s:340},m:{s:440},h:{s:380,f:1},p:{s:620,f:1},b:{s:220},tr:{s:190},t:{s:360},u:{s:250},q:{s:285}};
 const WN=['👊 Soco','🔫 Pistola','🔫 Escopeta','🔫 Fuzil','🎯 Sniper','💥 Super Fuzil','🚀 Bazuca de energia'],WD=[18,28,55,40,75,95,125],WR=[.35,.32,.55,.12,.9,.14];
 let robProg=0,robShop=null,robCD=0,lootBag=0,fence=null,drugs=0,gang=[],crime=0;
 let butler=null,cheatFlyCar=false,cheatBuffer=[];
 function inSports(){const i=P.x/S|0,j=P.y/S|0;return map[j]&&map[j][i]==='p';}
-// ---- Skins Anime com 3 poderes cada (L1 L2 R1 R2)
+// ---- Skins Anime com poderes (L1 e L2)
 const SKINS=[
 {id:0,name:'Urbano',body:'#2879b9',head:'#d99b72',hair:'#18202c',accent:'#e8edf4',style:'Jaqueta urbana',price:0,powers:['','','']},
 {id:1,name:'Minato — Hokage',body:'#e8d9b4',head:'#d99b72',hair:'#f2d34f',accent:'#3476d2',style:'Manto branco com detalhes azuis',price:800,powers:['Rasengan','Hiraishin','Modo Sábio']},
@@ -296,7 +348,7 @@ function enterHouse(){
   [...vs,...np,...cops].forEach(o=>{if(o.m)o.m.visible=false});
   if(pet)pet.m.visible=false;
   P.v=null;P.x=0;P.y=-75;P.h=0;P.vy=0;snap=1;
-  toast('🏠 Você entrou em casa! Explore os cômodos. △ perto da porta para sair; △ perto dos objetos para pegar.');
+  toast('🏠 Você entrou em casa! Use □ perto dos móveis para pegar itens e vá até a porta para sair.');
 }
 function leaveHouse(){
   insideHouse=false;houseGroup.visible=false;cityGroup.visible=true;
@@ -356,15 +408,23 @@ function mkV(t,c){const g=new THREE.Group();
 if(t=='c'){bx(34,8,18,c,0,7,0,g);bx(16,7,15,'#9cf',-2,14,0,g);[[11,9],[11,-9],[-11,9],[-11,-9]].forEach(([x,z])=>wh(g,x,4,z,4,3))}
 else if(t=='m'){bx(22,6,4,c,0,8,0,g);bx(8,8,4,'#222',-2,13,0,g);wh(g,9,5,0,5,2);wh(g,-9,5,0,5,2);g.userData.wheeliePivot=new THREE.Group();g.userData.wheeliePivot.position.set(-8,5,0);g.add(g.userData.wheeliePivot);}
 else if(t=='h'){bx(40,14,14,c,0,12,0,g);bx(26,4,4,c,-30,14,0,g);bx(8,10,2,c,-42,18,0,g);const r=new THREE.Group();r.position.y=22;bx(80,1,5,'#ccc',0,0,0,r);bx(5,1,80,'#ccc',0,0,0,r);g.add(r);g.ro=r}
+else if(t=='u'){bx(86,30,25,c,0,18,0,g);bx(82,12,23,'#9bd7ed',0,34,0,g);for(const x of [-27,0,27])bx(18,13,1,'#eaf7ff',x,34,12.7,g);for(const x of [-29,29])for(const z of [-13,13])wh(g,x,6,z,7,4)}
+else if(t=='q'){bx(62,24,26,c,0,15,0,g);bx(42,14,24,'#bde4f4',-3,31,0,g);bx(18,13,1,'#eaf7ff',-20,31,13,g);bx(16,13,1,'#eaf7ff',2,31,13,g);for(const x of [-21,21])for(const z of [-13,13])wh(g,x,6,z,6,4)}
+else if(t=='b'){wh(g,-13,7,0,8,2);wh(g,13,7,0,8,2);const frame=bx(25,2,2,c,0,9,0,g);frame.rotation.z=.25;bx(2,19,2,'#333',0,18,0,g);bx(12,2,3,'#222',-4,20,0,g)}
+else if(t=='tr'){wh(g,-14,7,-9,8,2);wh(g,-14,7,9,8,2);wh(g,15,7,0,8,2);bx(27,3,3,c,-2,10,0,g);bx(3,13,3,'#333',8,15,0,g);bx(12,2,3,'#222',3,22,0,g);bx(10,3,13,c,-14,10,0,g);bx(14,3,17,'#222',-18,13,0,g);bx(5,3,5,'#e53935',-14,17,0,g)}
 else{bx(56,10,10,c,0,10,0,g);bx(14,2,70,c,2,10,0,g);bx(8,2,24,c,-26,12,0,g);bx(8,12,2,c,-26,16,0,g)}return g}
 function mkPet(c){const g=new THREE.Group();bx(8,5,4,c,0,6,0,g);bx(4,4,4,c,5,9,0,g);bx(5,1,1,c,-6,8,0,g);return g}
 // ---- estado
 let P,vs,np,cops,bl,pet,job,wanted,mi,pr,gd,pm,jb,T=0,M=0,run=0,dead=0,cfgD=1,tch=1,toastT=0,H0=0,jx=0,jy=0,rx=0,ry=0,cy=-PI/2,camH=36,snap=1,weather='☀️ Tempo limpo',weatherClock=0;const K={};
+let kiteOwned=[],lineOwned=[],kiteSelected=-1,lineSelected=-1,kiteActive=false,kiteObj=null,kiteLine=null,kiteDir={up:0,down:0,left:0,right:0},kiteShopTab='pipas',kiteCutTarget=null,kiteCutCooldown=0;
+const KITE_MODELS=[{name:'Pipa Diamante',price:100,color:'#ef4444',desc:'Pipa clássica para começar'},{name:'Pipa Arraia',price:180,color:'#38bdf8',desc:'Azul e rápida no vento'},{name:'Pipa Relâmpago',price:320,color:'#facc15',desc:'Amarela com desenho elétrico'},{name:'Pipa Neon',price:500,color:'#c084fc',desc:'Roxa brilhante e estilosa'}];
+const LINE_MODELS=[{name:'Linha  chilena',price:0,length:210,desc:'Linha simples para aprender'},{name:'Linha reforçada',price:120,length:290,desc:'Mais controle e alcance'},{name:'Linha profissional',price:260,length:390,desc:'Maior alcance e resposta'}];
 try{const st=JSON.parse(localStorage.rrt_settings||'{}');if(typeof st.shadowsOn==='boolean')shadowsOn=st.shadowsOn;if(Number.isFinite(st.graphicsLevel))graphicsLevel=Math.max(0,Math.min(2,st.graphicsLevel));if(Number.isFinite(st.camSens))camSens=st.camSens;rd.shadowMap.enabled=shadowsOn;dl.castShadow=shadowsOn;rsz();}catch{}
 const toast=s=>{$('t').textContent=s;toastT=3};
 let missionTarget=null,missionMarker=null,missionDrive=0,missionLastPos=null,missionRivalsSpawned=-1;
 const ev=(k,a='',n=1)=>{const m=MS[mi];if(!m||!missionOk||m[1]!=k||(m[2]&&m[2]!=a))return;pr+=n;if(pr>=m[3]){P.$+=m[4];toast(`✅ Missão ${mi+1} concluída! +$${m[4]} • Fale com o Tio Zé`);mi++;pr=0;missionOk=false;persistGame();missionStart();if([4,7,10,18,25].includes(mi)&&mi<MS.length)showStory(mi);if(mi>=MS.length)toast('🏆 História concluída! Personagens principais liberados!')}};
 function spawnMissionRivals(count,x,y){for(let i=0;i<count;i++){const a=(i/count)*Math.PI*2,d=65+i*14,nx=x+Math.cos(a)*d,ny=y+Math.sin(a)*d,m=mkP('#702b35','#c58e70','#17131a',0);bx(5,2,1.2,'#c62828',0,16,2.7,m);bx(2.2,1.4,.6,'#d7a35c',0,7.3,2.6,m);EG.add(m);np.push({x:nx,y:ny,a:0,r:0,t:1,hp:65,fl:0,m,missionEnemy:true,attackCD:1.1})}}
+function missionCutscene(n){const m=MS[n];if(!m)return;const c=$('story');M=1;show('story');c.innerHTML=`<div class="storyCard"><div style="font-size:42px">🎬</div><h2>MISSÃO ${n+1}</h2><p style="font-size:19px"><b>${esc(m[0])}</b></p><p style="color:#b8c9ef">Prepare-se para cumprir o objetivo e receber $${m[4]}.</p><button id="missionSceneGo">▶ COMEÇAR</button></div>`;$('missionSceneGo').onclick=()=>{show('story',0);M=0;missionStart();toast('🎯 Missão iniciada!')}}
 function missionStart(){if(!P||!run)return;if(missionMarker){cityGroup.remove(missionMarker);missionMarker=null}missionTarget=null;missionDrive=0;missionLastPos=null;if(!missionOk){if(mi<MS.length){missionTarget={x:QX,y:QY,label:'TIO ZÉ (PEGAR MISSÃO)',car:false};missionMarker=questMark(QX,QY)}return}const cfg=[
  {target:[1050,850],label:'OFICINA DAVI'},
  {target:[740,850],label:'CARRO VERMELHO'},
@@ -384,34 +444,67 @@ function missionStart(){if(!P||!run)return;if(missionMarker){cityGroup.remove(mi
  if(cfg.enemies)toast(`⚠️ ${cfg.enemies} rivais apareceram! Prepare-se.`);
 }
 const earn=n=>{P.$+=n;ev('earn','',n)};
-const persistGame=()=>{try{localStorage.setItem(saveKey(),JSON.stringify({mi,mok:missionOk,$:P.$|0,w:P.ow,loot:houseLoot,stolen:stolenItems,love:P.love,skin:currentSkin,owned:ownedSkins,dm:P.dm,sp:P.sp,omnitrix:!!P.omnitrix,butler:!!butler,fly:!!cheatFlyCar,bank:P.bank||0,house:!!P.ownedHouse,inventory:P.inventory||[],thirst:P.thirst??100,time:P.time,account:activeAccount,gangName,gangCount:Math.max(gangSavedCount,gang.length)}));localStorage.setItem(gangKey(),JSON.stringify({name:gangName,count:Math.max(gangSavedCount,gang.length)}))}catch{}};const sv=()=>{persistGame();toast('💾 Jogo salvo')};
+const persistGame=()=>{try{localStorage.setItem(saveKey(),JSON.stringify({mi,mok:missionOk,playSeconds:Math.floor(playSeconds),$:P.$|0,w:P.ow,loot:houseLoot,stolen:stolenItems,love:P.love,skin:currentSkin,owned:ownedSkins,dm:P.dm,sp:P.sp,omnitrix:!!P.omnitrix,butler:!!butler,fly:!!cheatFlyCar,bank:P.bank||0,house:!!P.ownedHouse,inventory:P.inventory||[],kiteOwned,lineOwned,kiteSelected,lineSelected,thirst:P.thirst??100,time:P.time,x:(insideHouse||P.jail||dead)?undefined:Math.round(P.x),y:(insideHouse||P.jail||dead)?undefined:Math.round(P.y),hp:(dead||!(P.hp>0))?undefined:Math.round(P.hp),hu:Number.isFinite(P.hu)?Math.round(P.hu):undefined,wanted:Number.isFinite(wanted)?wanted:0,account:activeAccount,gangName,gangCount:Math.max(gangSavedCount,gang.length)}));localStorage.setItem(gangKey(),JSON.stringify({name:gangName,count:Math.max(gangSavedCount,gang.length)}));saveStats()}catch{}};const sv=()=>{persistGame();toast('💾 Jogo salvo')};
 const clrC=()=>{cops.forEach(c=>EG.remove(c.m));cops=[]};
 function spC(){for(let k=0;k<12;k++){const a=R()*7,d=450+R()*200,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;if(free(x,y)){const m=mkP('#1565c0','#d99b72','#202a38',0);bx(4,2,4,'#f33',0,21,-1.5,m);bx(4,2,4,'#39f',0,21,1.5,m);EG.add(m);cops.push({x,y,hp:60,c:1,m,r:0});return}}}
 function spN(far){for(let k=0;k<20;k++){const[x,y]=rp();if((!far||Math.hypot(x-P.x,y-P.y)>500)&&free(x,y)){const m=mkP(cols[R()*6|0],'#d99b72',null,0);EG.add(m);np.push({x,y,a:R()*7,r:0,t:R()*3,hp:30,fl:0,m});return}}}
-function go(i){missionOk=false;const c=CH[i][2];while(EG.children.length)EG.remove(EG.children[0]);
+function kiteBuild(){
+ if(kiteObj){EG.remove(kiteObj);kiteObj=null}if(kiteLine){EG.remove(kiteLine);kiteLine=null}
+ const model=KITE_MODELS[Math.max(0,kiteSelected)]||KITE_MODELS[0],g=new THREE.Group();
+ const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(24,42);shape.lineTo(0,84);shape.lineTo(-24,42);shape.closePath();
+ const body=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:model.color,side:THREE.DoubleSide,roughness:.5,metalness:.08,emissive:model.color,emissiveIntensity:.12}));g.add(body);
+ const rodMat=new THREE.LineBasicMaterial({color:'#fff4d6'});const rodGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-24,42,1),new THREE.Vector3(24,42,1),new THREE.Vector3(0,0,1),new THREE.Vector3(0,84,1)]);g.add(new THREE.LineSegments(rodGeo,rodMat));
+ for(let n=0;n<4;n++){const bow=bx(9,5,2,n%2?'#fff':'#ffb74d',0,-12-n*18,0,g);bow.rotation.z=(n%2?.25:-.25)}
+ kiteObj=g;EG.add(g);const tetherGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0)]);kiteLine=new THREE.Line(tetherGeo,new THREE.LineBasicMaterial({color:'#fff',transparent:true,opacity:.8}));EG.add(kiteLine);
+}
+function kiteOpen(tab='pipas'){
+ kiteShopTab=tab;const c=$('kiteShop');M=1;show('kiteShop');
+ const cards=(arr,type)=>arr.map((it,i)=>{const owned=(type==='pipa'?kiteOwned:lineOwned).includes(i),selected=(type==='pipa'?kiteSelected:lineSelected)===i;return `<div class="kiteItem"><b>${type==='pipa'?'🪁':'🧵'} ${it.name}</b><small>${it.desc} • ${type==='pipa'?'Cor: '+it.color:'Alcance: '+it.length+'m'}</small><b>💵 $${it.price}</b><button data-ktype="${type}" data-kidx="${i}">${selected?'EQUIPADO':owned?'EQUIPAR':it.price===0?'PEGAR GRÁTIS':'COMPRAR'}</button></div>`}).join('');
+ c.innerHTML=`<div id="kitePanel"><h2>🪁 CENTRAL DE PIPAS</h2><p>Dinheiro: <b>$${Math.floor(P.$)}</b> • Pipas: ${kiteOwned.length} • Linhas: ${lineOwned.length}</p><div><button id="kiteTabP">🪁 LOJA DE PIPAS</button><button id="kiteTabL">🧵 LOJA DE LINHAS</button></div><div class="kiteGrid">${kiteShopTab==='pipas'?cards(KITE_MODELS,'pipa'):cards(LINE_MODELS,'linha')}</div><p style="font-size:13px;color:#b9d9e8">A pipa precisa ser comprada. Depois de comprar e equipar uma pipa e uma linha, feche a loja e aperte o botão 🪁 USAR PIPA que aparece na tela. Controle o voo pelas quatro setas.</p><button id="kiteClose">FECHAR</button></div>`;
+ $('kiteTabP').onclick=()=>kiteOpen('pipas');$('kiteTabL').onclick=()=>kiteOpen('linhas');$('kiteClose').onclick=()=>{show('kiteShop',0);M=0};
+ c.querySelectorAll('[data-kidx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.kidx,type=b.dataset.ktype,arr=type==='pipa'?KITE_MODELS:LINE_MODELS,owned=type==='pipa'?kiteOwned:lineOwned,selected=type==='pipa'?kiteSelected:lineSelected;if(owned.includes(i)){if(type==='pipa')kiteSelected=i;else lineSelected=i;toast('Equipamento selecionado!');kiteOpen(type==='pipa'?'pipas':'linhas');return}if(P.$<arr[i].price){toast('💸 Dinheiro insuficiente!');return}P.$-=arr[i].price;owned.push(i);if(type==='pipa')kiteSelected=i;else lineSelected=i;persistGame();toast('✅ Comprado e equipado!');kiteOpen(type==='pipa'?'pipas':'linhas')});
+ $('kiteClose').onclick=()=>{show('kiteShop',0);M=0};
+}
+function kiteUpdate(dt){
+ if(kiteCutCooldown>0)kiteCutCooldown-=dt;
+ kiteCutTarget=null;let nearest=1e9;
+ if(kiteActive&&kiteObj){const max=(LINE_MODELS[Math.max(0,lineSelected)]||LINE_MODELS[0]).length,accel=150,dx=(kiteDir.right-kiteDir.left)*accel,dz=(kiteDir.down-kiteDir.up)*accel;kiteObj.position.x+=dx*dt;kiteObj.position.z+=dz*dt;kiteObj.position.y=Math.max(65,Math.min(430,kiteObj.position.y+(kiteDir.up-kiteDir.down)*95*dt));const ox=kiteObj.position.x-P.x,oz=kiteObj.position.z-P.y,dist=Math.hypot(ox,oz,kiteObj.position.y-P.h);if(dist>max){const f=max/dist;kiteObj.position.x=P.x+ox*f;kiteObj.position.z=P.y+oz*f;kiteObj.position.y=P.h+Math.max(55,(kiteObj.position.y-P.h)*f)}kiteObj.rotation.z=Math.sin(T*2.3)*.08+(kiteDir.left-kiteDir.right)*.12;kiteObj.rotation.x=Math.sin(T*1.7)*.07;const arr=[new THREE.Vector3(P.x,P.h+24,P.y),new THREE.Vector3(kiteObj.position.x,kiteObj.position.y,kiteObj.position.z)];kiteLine.geometry.setFromPoints(arr);
+  if(NET&&NET.ready){for(const id in RP){const r=RP[id];if(!r.kiteActive||!r.kite)continue;const d=Math.hypot(kiteObj.position.x-r.kx,kiteObj.position.y-r.ky,kiteObj.position.z-r.kz);if(d<nearest){nearest=d;kiteCutTarget=id}}}
+ }
+ const cut=$('kiteCut');if(cut)cut.style.display=kiteActive&&kiteCutTarget&&nearest<42&&kiteCutCooldown<=0?'block':'none';
+}
+function kiteStop(){kiteActive=false;if(kiteObj){EG.remove(kiteObj);kiteObj=null}if(kiteLine){EG.remove(kiteLine);kiteLine=null}$('kiteControls').style.display='none';kiteDir={up:0,down:0,left:0,right:0};}
+for(const [id,key] of [['kiteUp','up'],['kiteDown','down'],['kiteLeft','left'],['kiteRight','right']]){const e=$(id);e.onpointerdown=v=>{v.preventDefault();e.setPointerCapture(v.pointerId);kiteDir[key]=1};e.onpointerup=e.onpointercancel=()=>kiteDir[key]=0;}
+$('kiteStop').onclick=()=>{kiteStop();toast('🪁 Pipa recolhida!')};
+$('kiteCut').onclick=()=>{if(!kiteActive||!kiteCutTarget||kiteCutCooldown>0)return;const target=kiteCutTarget;netSend({t:'kiteCut',to:target,from:NET.peer&&NET.peer.id||''});kiteCutCooldown=2.5;toast('✂️ Você cortou a pipa de '+esc(NET.nicks[target]||'outro jogador')+'!');chatLog('✂️ Você cortou a pipa de <b>'+esc(NET.nicks[target]||'outro jogador')+'</b>','sys');const r=RP[target];if(r){r.kiteActive=false;if(r.kite){r.kite.g.visible=false;r.kite.ln.visible=false}}};
+$('kiteBtn').onclick=()=>kiteOpen('pipas');
+function kiteUse(){if(kiteActive){kiteStop();toast('🪁 Pipa recolhida!');return}if(kiteSelected<0||!kiteOwned.includes(kiteSelected)){toast('🛒 Compre uma pipa na loja primeiro!');kiteOpen('pipas');return}if(lineSelected<0){toast('🧵 Compre/equipe uma linha primeiro!');kiteOpen('linhas');return}if(P.v||P.jail||insideHouse){toast('Saia do veículo e vá para uma área aberta para soltar pipa.');return}kiteActive=true;kiteBuild();kiteObj.position.set(P.x+20,150,P.y-90);$('kiteControls').style.display='grid';toast('🪁 Pipa no ar! Use as setas da direita para empinar.');}
+$('kiteUseBtn').onclick=kiteUse;
+function go(i){kiteStop();kiteOwned=[];lineOwned=[0];kiteSelected=-1;lineSelected=-1;missionOk=false;const c=CH[i][2];while(EG.children.length)EG.remove(EG.children[0]);
 P={x:650,y:840,a:-PI/2,h:0,vy:0,hp:c.mh,mh:c.mh,hu:100,thirst:100,sl:100,$:c.$,bank:0,ownedHouse:false,inventory:[],w:0,ow:0,col:['#3498db','#e74c3c','#2ecc71'][i],head:'#f5cba7',hair:null,sp:c.sp,dm:c.dm,v:null,jail:0,bust:0,dig:0,drunk:0,cd:0,jc:0,love:0,partner:null,time:8}; // time = hora do dia 0-24
 pm=mkP(P.col,P.head,P.hair,currentSkin);EG.add(pm);jb=new THREE.Mesh(new THREE.CylinderGeometry(25,25,500,12),new THREE.MeshBasicMaterial({color:0xffd54f,transparent:true,opacity:.35}));jb.visible=false;EG.add(jb);
 vs=[];const add=(t,x,y,col)=>{const m=mkV(t,col);EG.add(m);vs.push({t,x,y,a:R()*7,v:0,z:0,m})};
 for(let k=0;k<18;k++){const[x,y]=rp();if(free(x,y,12))add(k%4==3?'m':'c',x,y,cols[R()*6|0])}
 add('c',740,850,'#e74c3c');add('m',800,850,'#f1c40f');add('b',7*S+170,5*S+170,'#fdd835');add('t',5*S+170,7*S+170,'#fdd835');add('h',7*S+170,7*S+170,'#c0392b');add('p',7*S+250,7*S+320,'#ecf0f1');
 np=[];cops=[];bl=[];missionRivalsSpawned=-1;insideHouse=false;cityGroup.visible=true;houseGroup.visible=false;houseLoot=0;stolenItems=0;for(let k=0;k<40;k++)spN(0);pet=null;job=null;wanted=0;mi=0;pr=0;dead=0;M=0;gd={x:5300,y:5260,d:1};cy=-PI/2;camH=36;snap=1;
-try{const saved=localStorage.getItem(saveKey()),fresh=!!saved,s=JSON.parse(saved||localStorage.rrt3_v2||localStorage.rrt3);if(s){gangName=s.gangName||gangName;gangSavedCount=Number(s.gangCount)||0;mi=fresh&&Number.isFinite(s.mi)?Math.max(0,Math.min(MS.length-1,Math.floor(s.mi))):0;pr=0;missionOk=s.mok===undefined?true:!!s.mok;P.$=Number.isFinite(s.$)?s.$:P.$;P.bank=s.bank||0;P.ownedHouse=!!s.house;P.inventory=Array.isArray(s.inventory)?s.inventory:[];P.thirst=Number.isFinite(s.thirst)?s.thirst:100;if(Number.isFinite(s.time))P.time=s.time;P.ow=P.w=Math.min(6,Number(s.w)||0);if(Number.isFinite(s.dm))P.dm=s.dm;if(Number.isFinite(s.sp))P.sp=s.sp;P.omnitrix=!!s.omnitrix;cheatFlyCar=!!s.fly;houseLoot=s.loot||0;stolenItems=s.stolen||0;P.love=s.love||0;currentSkin=s.skin||0;ownedSkins=Array.isArray(s.owned)?s.owned:[0];if(!ownedSkins.includes(0))ownedSkins.unshift(0);if(s.butler&&!butler){butler=mkP('#202631','#d99b72','#d9dce2',0);bx(3,5,.5,'#f2f2f2',0,11,2.6,butler);EG.add(butler)}if(SKINS[currentSkin]){P.col=SKINS[currentSkin].body;P.head=SKINS[currentSkin].head;P.hair=SKINS[currentSkin].hair;pm&&EG.remove(pm);pm=mkP(P.col,P.head,P.hair,currentSkin);EG.add(pm)}}}catch{}
-['cl','cr','ss'].forEach(i=>$(i).style.display=tch?'block':'none');run=1;spawnQuestNpc();missionStart();$('miniMap').style.display='block';$('admSide').style.display='block';$('skinBtn').style.display='block';$('invBtn').style.display='block';$('cfgBtn').style.display='block';$('chatBtn').style.display='block';$('micBtn').style.display='block';toast('Bem-vindo a Cidade de Prazeres!');if(mi<MS.length)showStory(mi)}
+try{const saved=localStorage.getItem(saveKey()),fresh=!!saved,s=JSON.parse(saved||localStorage.rrt3_v2||localStorage.rrt3);if(s){playSeconds=Number(s.playSeconds)||playSeconds;gangName=s.gangName||gangName;gangSavedCount=Number(s.gangCount)||0;mi=fresh&&Number.isFinite(s.mi)?Math.max(0,Math.min(MS.length-1,Math.floor(s.mi))):0;pr=0;missionOk=s.mok===undefined?true:!!s.mok;P.$=Number.isFinite(s.$)?s.$:P.$;kiteOwned=Array.isArray(s.kiteOwned)?s.kiteOwned.filter(i=>i!==0):[];lineOwned=Array.isArray(s.lineOwned)?s.lineOwned:[0];kiteSelected=Number.isInteger(s.kiteSelected)?s.kiteSelected:-1;if(kiteSelected===0&&!kiteOwned.includes(0))kiteSelected=-1;lineSelected=Number.isInteger(s.lineSelected)?s.lineSelected:-1;P.bank=s.bank||0;P.ownedHouse=!!s.house;P.inventory=Array.isArray(s.inventory)?s.inventory:[];P.thirst=Number.isFinite(s.thirst)?s.thirst:100;if(Number.isFinite(s.time))P.time=s.time;P.ow=P.w=Math.min(6,Number(s.w)||0);if(Number.isFinite(s.dm))P.dm=s.dm;if(Number.isFinite(s.sp))P.sp=s.sp;P.omnitrix=!!s.omnitrix;cheatFlyCar=!!s.fly;houseLoot=s.loot||0;stolenItems=s.stolen||0;P.love=s.love||0;if(Number.isFinite(s.x)&&Number.isFinite(s.y)&&free(s.x,s.y)){P.x=s.x;P.y=s.y}if(Number.isFinite(s.hp)&&s.hp>0)P.hp=Math.min(P.mh||100,s.hp);if(Number.isFinite(s.hu)&&s.hu>0)P.hu=Math.min(100,s.hu);wanted=Math.max(0,Math.min(5,Number(s.wanted)||0));currentSkin=s.skin||0;ownedSkins=Array.isArray(s.owned)?s.owned:[0];if(!ownedSkins.includes(0))ownedSkins.unshift(0);if(s.butler&&!butler){butler=mkP('#202631','#d99b72','#d9dce2',0);bx(3,5,.5,'#f2f2f2',0,11,2.6,butler);EG.add(butler)}if(SKINS[currentSkin]){P.col=SKINS[currentSkin].body;P.head=SKINS[currentSkin].head;P.hair=SKINS[currentSkin].hair;pm&&EG.remove(pm);pm=mkP(P.col,P.head,P.hair,currentSkin);EG.add(pm)}}}catch{}
+['cl','cr','ss'].forEach(i=>$(i).style.display=tch?'block':'none');run=1;spawnQuestNpc();missionStart();$('miniMap').style.display='block';$('admSide').style.display='block';$('skinBtn').style.display='block';$('invBtn').style.display='block';$('cfgBtn').style.display='block';$('rankBtn').style.display='block';$('chatBtn').style.display='block';$('micBtn').style.display='block';toast('Bem-vindo a Cidade de Prazeres!');if(mi<MS.length)showStory(mi)}
 // ---- menus
 function om(t,it){M=1;const m=$('m');show('m');m.innerHTML=`<h2>${t}</h2><p>💵 $${P.$|0}</p>`;
-it.forEach(([l,p,f])=>{const b=document.createElement('button');b.textContent=l+(p?` — $${p}`:'');b.disabled=P.$<p;b.onclick=()=>{if(P.$<p){toast('Dinheiro insuficiente! Faça trabalhos para ganhar dinheiro.');return}P.$-=p;f();persistGame();om(t,it)};m.append(b)});
+it.forEach(([l,p,f])=>{const b=document.createElement('button');b.textContent=l+(p?` — $${p}`:'');b.disabled=P.$<p;b.onclick=()=>{if(P.$<p){toast('Dinheiro insuficiente! Faça trabalhos para ganhar dinheiro.');return}P.$-=p;f();persistGame();if($('story').style.display!=='flex')om(t,it)};m.append(b)});
 const x=document.createElement('button');x.textContent='Sair';x.onclick=()=>{M=0;show('m',0)};m.append(x)}
 function arc(){const a=$('a');show('a');let s=0,t=15;a.innerHTML=`<h2>🕹️ Fliperama</h2><p id=as></p><div id=ab style="position:relative;width:min(320px,90vw);height:240px;border:2px solid #ff3d71;border-radius:10px"></div>`;
 const b=document.createElement('button'),u=()=>$('as').textContent=`Pontos: ${s} | ${t}s`,mv=()=>{b.style.left=R()*80+'%';b.style.top=R()*75+'%'};
 b.style.cssText='position:absolute;font-size:26px;padding:6px 10px';b.textContent='🎯';$('ab').append(b);mv();u();b.onclick=()=>{s++;mv();u()};
 const iv=setInterval(()=>{t--;mv();u();if(t<=0){clearInterval(iv);earn(s*4);ev('arc');a.innerHTML=`<h2>Fim! ${s} pts → +$${s*4}</h2>`;const x=document.createElement('button');x.textContent='Sair';x.onclick=()=>show('a',0);a.append(x)}},1000)}
+function foodCutscene(food,apply){const c=$('story');M=1;show('story');c.innerHTML=`<div class="storyCard"><div style="font-size:56px">🍔</div><h2>HORA DE COMER</h2><p>${esc(food)}</p><p style="color:#b8c9ef">A câmera aproxima enquanto seu personagem aproveita a refeição.</p><button id="foodSceneGo">😋 COMER</button></div>`;$('foodSceneGo').onclick=()=>{show('story',0);M=0;apply();toast('😋 Você terminou sua refeição!');persistGame()}}
 const gun=(l,n)=>()=>{P.ow=Math.max(P.ow,l);P.w=P.ow;ev('buy',n)};
 const SH={
 casa:()=>['🏠 Sua Casa',[['😴 Dormir (restaura tudo)',0,()=>{P.hp=P.mh;P.hu=100;P.sl=100;P.time=(P.time+8)%24;P.thirst=100;toast('😴 Você dormiu bem! Hora: '+(P.time|0)+'h')}],['💰 Vender itens roubados',0,()=>{if(houseLoot>0){earn(houseLoot);houseLoot=0;stolenItems=0;houseItems.forEach(o=>o.mesh.visible=true);toast('💰 Itens vendidos! Dinheiro adicionado.')}else toast('Você ainda não roubou nada.')}],['🏡 Comprar esta casa ($2.500)',2500,()=>{P.ownedHouse=true;toast('🏠 Casa comprada! Agora é sua propriedade.')}],['💾 Salvar jogo',0,sv]]],
 roupa:()=>['👕 Guarda-roupa',[['Abrir menu de skins',0,()=>{M=0;skinMenu()}]]],
 armas:()=>['🔫 Loja de Armas',[['Pistola',300,gun(1,'gun')],['Escopeta',700,gun(2,'gun')]]],
 pro:()=>['💥 Armas Melhoradas',[['Fuzil',1200,gun(3,'pro')],['Sniper',2200,gun(4,'pro')],['Super Fuzil',3500,gun(5,'pro')],['Vida máx. +50',800,()=>{P.mh+=50;P.hp=P.mh}]]],
-comida:()=>['🍔 Lanchonete',[['Lanche',15,0,30],['Pizza',30,0,60],['Banquete (+vida)',60,1,100]].map(([n,p,h,f])=>[n,p,()=>{P.hu=Math.min(100,P.hu+f);if(h)P.hp=P.mh;ev('eat')}])],
+comida:()=>['🍔 Lanchonete',[['Lanche',15,0,30],['Pizza',30,0,60],['Banquete (+vida)',60,1,100]].map(([n,p,h,f])=>[n,p,()=>foodCutscene(n,()=>{P.hu=Math.min(100,P.hu+f);if(h)P.hp=P.mh;ev('eat')})])],
 pet:()=>['🐾 Pet Shop',[['🐶 Cachorro',150,'#a1887f'],['🐱 Gato',120,'#b0bec5'],['🐰 Coelho',180,'#f5f5f5']].map(([n,p,c])=>[n,p,()=>{if(pet)EG.remove(pet.m);const m=mkPet(c);EG.add(m);pet={x:P.x,y:P.y,m,hap:50,c};ev('buy','pet');toast('🐾 Pet adotado! Chegue perto e use E para brincar.')}])],
 bar:()=>['🍺 Bar',[['🧃 Suco',8,0],['🍺 Cerveja',12,20],['🍸 Drink',30,35],['🍹 Drink do Amor (+romance)',50,()=>{P.drunk=25;P.hu=Math.min(100,P.hu+10);if(P.partner){P.love=Math.min(100,P.love+15);toast('💕 Romance aumentou!')}}]].map(([n,p,d])=>typeof d==='function'?[n,p,d]:[n,p,()=>{P.drunk=d;P.hu=Math.min(100,P.hu+8);ev('drink')}])],
 arc:()=>['🕹️ Fliperama',[['Jogar (ficha)',10,arc]]],
@@ -424,13 +517,13 @@ barber:()=>['💈 Barbearia',[['Novo visual ($50)',50,()=>{P.hair=P.hair?'#20202
 school:()=>['🏫 Escola',[['Aula de direção (+controle)',50,()=>{P.sp=Math.min(360,P.sp+5);toast('Aula concluída!')}],['Aula de negócios (+$150)',0,()=>{earn(150);toast('Você concluiu uma atividade escolar!')}]]],
 beach:()=>['🏖️ Praia',[['Relaxar e recuperar energia',0,()=>{P.sl=100;P.hu=Math.min(100,P.hu+15);P.thirst=Math.max(0,P.thirst-10);toast('Você relaxou na praia.')}],['Beber água de coco ($12)',12,()=>{P.thirst=100;toast('Sede recuperada!')}]]],
 park:()=>['🌳 Parque',[['Passear e recuperar energia',0,()=>{P.sl=Math.min(100,P.sl+20);if(pet)pet.hap=Math.min(100,pet.hap+20);toast('Passeio no parque concluído!')}],['Desafio de corrida (+$80)',0,()=>{earn(80);P.sp=Math.min(360,P.sp+2);toast('Desafio concluído! +$80')}]]],
-garage:()=>['🚘 Garagem Turbo',[['Pintura nova ($100)',100,()=>{if(P.v){P.v.m.traverse(o=>{if(o.isMesh)o.material=mat('#'+Math.floor(R()*0xffffff).toString(16).padStart(6,'0'))});toast('Carro repintado!')}else toast('Entre em um veículo primeiro.')}],['Aumentar velocidade ($250)',250,()=>{if(P.v){VT[P.v.t].s=Math.min(850,VT[P.v.t].s+40);toast('Motor melhorado!')}else toast('Entre em um veículo primeiro.')}],['Começar corrida',0,()=>{job={x:P.x+900,y:P.y+500,t:90,race:true};toast('🏁 Corrida iniciada! Siga a seta até a chegada.')}]]],
+garage:()=>['🚘 Garagem Turbo',[['🚌 Ônibus ($900)',900,()=>{const m=mkV('u','#1976d2');EG.add(m);vs.push({t:'u',x:P.x+55,y:P.y,a:P.a,v:0,z:0,m});toast('Ônibus disponível! Aperte △ perto dele para dirigir.')}],['🚲 Bicicleta ($120)',120,()=>{const m=mkV('b','#22a06b');EG.add(m);vs.push({t:'b',x:P.x+45,y:P.y,a:P.a,v:0,z:0,m});toast('Bicicleta disponível!')}],['🚐 Kombi ($650)',650,()=>{const m=mkV('q','#f4a340');EG.add(m);vs.push({t:'q',x:P.x+55,y:P.y,a:P.a,v:0,z:0,m});toast('Kombi disponível!')}],['🏍️ Motocicleta ($450)',450,()=>{const m=mkV('m','#f1c40f');EG.add(m);vs.push({t:'m',x:P.x+45,y:P.y,a:P.a,v:0,z:0,m});toast('Motocicleta disponível!')}],['🛺 Triciclo ($180)',180,()=>{const m=mkV('tr','#16a085');EG.add(m);vs.push({t:'tr',x:P.x+45,y:P.y,a:P.a,v:0,z:0,m});toast('Triciclo disponível! Chegue perto e aperte △ para dirigir.')}],['Pintura nova ($100)',100,()=>{if(P.v){P.v.m.traverse(o=>{if(o.isMesh)o.material=mat('#'+Math.floor(R()*0xffffff).toString(16).padStart(6,'0'))});toast('Carro repintado!')}else toast('Entre em um veículo primeiro.')}],['Aumentar velocidade ($250)',250,()=>{if(P.v){VT[P.v.t].s=Math.min(850,VT[P.v.t].s+40);toast('Motor melhorado!')}else toast('Entre em um veículo primeiro.')}],['Começar corrida',0,()=>{job={x:P.x+900,y:P.y+500,t:90,race:true};toast('🏁 Corrida iniciada! Siga a seta até a chegada.')}]]],
 mall:()=>['🛍️ Shopping',[['Comprar roupa/acessório ($75)',75,()=>{P.inventory.push('Acessório');toast('Acessório adicionado ao inventário!')}],['Comprar lanche ($20)',20,()=>{P.hu=Math.min(100,P.hu+25);P.thirst=Math.min(100,P.thirst+10);toast('Lanche comprado!')}],['Ver inventário',0,()=>inventoryMenu()]] ],
 theme:()=>['🎡 Parque de Diversões',[['🎢 Montanha-russa ($25)',25,()=>{P.sl=100;P.love=Math.min(100,P.love+5);toast('Passeio radical concluído!')}],['🎠 Carrossel ($10)',10,()=>{P.hu=Math.min(100,P.hu+5);toast('Você curtiu o carrossel!')}],['🎟️ Trabalhar no parque (+$80)',0,()=>{earn(80);toast('Turno no parque concluído!')}]] ]};
 
 function inventoryMenu(){const a=$('a');show('a');M=1;const items=P.inventory||[];a.innerHTML=`<h2>🎒 INVENTÁRIO</h2><p>Itens: ${items.length?items.join(' • '):'vazio'}</p><p>🏦 Saldo bancário: $${P.bank||0}</p><button id=invClose>VOLTAR</button>`;$('invClose').onclick=()=>{show('a',0);M=0}}
 function applySkin(body,head,hair){if(body!==undefined)P.col=body;if(head!==undefined)P.head=head;if(hair!==undefined)P.hair=hair;EG.remove(pm);pm=mkP(P.col,P.head,P.hair,currentSkin);EG.add(pm);toast('✨ Visual atualizado!')}
-function equipSkin(id){const sk=SKINS[id];if(!sk||!ownedSkins.includes(id)){toast('🔒 Desbloqueie essa skin primeiro.');return}currentSkin=id;P.col=sk.body;P.head=sk.head;P.hair=sk.hair;EG.remove(pm);pm=mkP(P.col,P.head,P.hair,currentSkin);EG.add(pm);toast(`✨ ${sk.name} equipada!`);if(sk.powers[0])toast(`Poderes: L1 ${sk.powers[0]} • L2 ${sk.powers[1]} • R1 ${sk.powers[2]}`);if(sk.name.includes('Naruto')&&!sk.name.includes('Kurama'))ev('skin','Naruto');if(sk.name.includes('Sasuke')&&!sk.name.includes('Susanoo'))ev('skin','Sasuke');if(sk.name.includes('Minato')||sk.name.includes('Kakashi'))ev('skin','Minato');if(sk.name.includes('Gojo')||sk.name.includes('Sukuna'))ev('skin','Gojo');if(sk.name.includes('Kurama')||sk.name.includes('Susanoo'))ev('skin','Kurama');persistGame();skinMenu()}
+function equipSkin(id){const sk=SKINS[id];if(!sk||!ownedSkins.includes(id)){toast('🔒 Desbloqueie essa skin primeiro.');return}currentSkin=id;P.col=sk.body;P.head=sk.head;P.hair=sk.hair;EG.remove(pm);pm=mkP(P.col,P.head,P.hair,currentSkin);EG.add(pm);toast(`✨ ${sk.name} equipada!`);if(sk.powers[0])toast(`Poderes: L1 ${sk.powers[0]} • L2 ${sk.powers[1]}`);if(sk.name.includes('Naruto')&&!sk.name.includes('Kurama'))ev('skin','Naruto');if(sk.name.includes('Sasuke')&&!sk.name.includes('Susanoo'))ev('skin','Sasuke');if(sk.name.includes('Minato')||sk.name.includes('Kakashi'))ev('skin','Minato');if(sk.name.includes('Gojo')||sk.name.includes('Sukuna'))ev('skin','Gojo');if(sk.name.includes('Kurama')||sk.name.includes('Susanoo'))ev('skin','Kurama');persistGame();skinMenu()}
 function skinMenu(){const c=$('skins');show('skins');M=1;c.innerHTML=`<h2>👕 GUARDA-ROUPA</h2><p>Escolha sua aparência • Dinheiro: $${P.$|0} • Equipado: ${SKINS[currentSkin].name}</p><div id="skinGrid"></div>`;const grid=$('skinGrid');SKINS.forEach(sk=>{const card=document.createElement('div');card.className='skinCard';const owned=ownedSkins.includes(sk.id),equipped=currentSkin===sk.id;const sw=document.createElement('div');sw.className='skinSwatch';sw.style.background=`linear-gradient(120deg,${sk.body},${sk.accent},${sk.hair||sk.head})`;const name=document.createElement('b');name.textContent=sk.name;const desc=document.createElement('small');desc.textContent=sk.style;const power=document.createElement('small');power.textContent=sk.powers[0]?`Poderes: ${sk.powers.join(' • ')}`:'Visual clássico';const btn=document.createElement('button');btn.style.width='100%';if(equipped){btn.textContent='✓ EQUIPADA';btn.disabled=true}else if(owned){btn.textContent='EQUIPAR';btn.onclick=()=>equipSkin(sk.id)}else{btn.textContent=`🔒 DESBLOQUEAR $${sk.price}`;btn.disabled=P.$<sk.price;btn.onclick=()=>{if(P.$<sk.price){toast('Dinheiro insuficiente! Faça entregas ou trabalhos.');return}P.$-=sk.price;ownedSkins.push(sk.id);ev('buy','roupa');persistGame();equipSkin(sk.id)}}card.append(sw,name,desc,power,btn);grid.append(card)});const close=document.createElement('button');close.textContent='✕ VOLTAR AO JOGO';close.onclick=()=>{try{const old=JSON.parse(localStorage.getItem(saveKey())||'{}');old.skin=currentSkin;old.owned=ownedSkins;old.$=P.$;localStorage.setItem(saveKey(),JSON.stringify(old))}catch{}M=0;show('skins',0)};c.append(close)}
 
 // ---- códigos secretos (botões de PlayStation: ○ ✕ □)
@@ -499,15 +592,15 @@ function tryPower(key){
     P.hp=Math.min(P.mh,P.hp+25);toast(`✨ ${name}!`);
   }
 }
-function stick(id,cb){const el=$(id),k=el.firstElementChild;let pid=null;const mv=e=>{const r=el.getBoundingClientRect(),q=r.width/2;let dx=e.clientX-r.left-q,dy=e.clientY-r.top-q;const l=Math.hypot(dx,dy),m=Math.min(1,l/q);dx=l?dx/l*m:0;dy=l?dy/l*m:0;k.style.transform=`translate(${dx*el.offsetWidth*.3}px,${dy*el.offsetWidth*.3}px)`;cb(dx,dy)};
-el.onpointerdown=e=>{pid=e.pointerId;el.setPointerCapture(pid);mv(e)};el.onpointermove=e=>{if(e.pointerId==pid)mv(e)};el.onpointerup=el.onpointercancel=()=>{pid=null;k.style.transform='';cb(0,0)}}
+function stick(id,cb){const el=$(id),k=el.firstElementChild;let pid=null;const bikeGrau=()=>id==='sR'&&P&&P.v&&P.v.t==='m';const mv=e=>{if(bikeGrau()){K.wheelie=1;return}const r=el.getBoundingClientRect(),q=r.width/2;let dx=e.clientX-r.left-q,dy=e.clientY-r.top-q;const l=Math.hypot(dx,dy),m=Math.min(1,l/q);dx=l?dx/l*m:0;dy=l?dy/l*m:0;k.style.transform=`translate(${dx*el.offsetWidth*.3}px,${dy*el.offsetWidth*.3}px)`;cb(dx,dy)};
+el.onpointerdown=e=>{pid=e.pointerId;el.setPointerCapture(pid);if(bikeGrau()){K.wheelie=1;return}mv(e)};el.onpointermove=e=>{if(e.pointerId==pid&&!bikeGrau())mv(e)};el.onpointerup=el.onpointercancel=()=>{pid=null;K.wheelie=0;k.style.transform='';cb(0,0)}}
 stick('sL',(x,y)=>{jx=x;jy=y});stick('sR',(x,y)=>{rx=x;ry=y});
 const hold=(id,k)=>{const e=$(id);e.onpointerdown=v=>{e.setPointerCapture(v.pointerId);K[k]=1};e.onpointerup=e.onpointercancel=()=>K[k]=0},tap=(id,f)=>$(id).onpointerdown=f;
-hold('bX','shift');
+hold('bX','c');
 $('bO').addEventListener('pointerdown',()=>pushCheat('○'),true);$('bX').addEventListener('pointerdown',()=>pushCheat('✕'),true);$('bS').addEventListener('pointerdown',()=>pushCheat('□'),true);$('bT').addEventListener('pointerdown',()=>pushCheat('△'),true);
-// L1 L2 R1 R2 agora também disparam poderes das skins
+// L1 e L2 disparam poderes das skins
 const bindPower=(id,key)=>{const e=$(id);e.onpointerdown=v=>{e.setPointerCapture(v.pointerId);K[key]=1;if(run)tryPower(key);};e.onpointerup=e.onpointercancel=()=>K[key]=0;};
-bindPower('bL1','[');bindPower('bL2','dn');bindPower('bR1',']');bindPower('bR2','up');
+bindPower('bL1','[');bindPower('bL2','dn');
 hold('dU','up');hold('dD','dn');
 // ○ Bola = trocar arma OU namorar OU crime (contexto)
 tap('bO',()=>{if(!run||P.jail)return;
@@ -528,33 +621,48 @@ tap('bO',()=>{if(!run||P.jail)return;
 const bT=$('bT');
 bT.onpointerdown=v=>{bT.setPointerCapture(v.pointerId);K[' ']=1;};
 bT.onpointerup=bT.onpointercancel=()=>{K[' ']=0;};
-const bWheel=$('bWheel');if(bWheel){bWheel.onpointerdown=e=>{e.preventDefault();K.wheelie=1;bWheel.setPointerCapture(e.pointerId)};bWheel.onpointerup=bWheel.onpointercancel=()=>{K.wheelie=0}}
+$('robBtn').onclick=()=>{if(!startSquareRobbery())toast('Chegue à porta de uma loja e equipe uma arma para roubar.')};
+const bWheel=$('bWheel');if(bWheel){bWheel.onpointerdown=e=>{e.preventDefault();if(!P.v||P.v.t!=='m'){toast('Entre em uma moto para empinar!');return}K.wheelie=1;bWheel.setPointerCapture(e.pointerId)};bWheel.onpointerup=bWheel.onpointercancel=()=>{K.wheelie=0}}
 const bPass=$('bPass');if(bPass)bPass.onpointerdown=e=>{e.preventDefault();toggleVehiclePassenger()};
-const bS=$('bS');bS.onpointerdown=v=>{bS.setPointerCapture(v.pointerId);K.e=1;K._eHeld=1;if(run)act()};bS.onpointerup=bS.onpointercancel=()=>{K.e=0;K._eHeld=0};
+const bS=$('bS');
+let squareHoldTimer=0,squareHeld=false,squarePointer=null;
+function startSquareRobbery(){
+  if(!run||P.jail||P.v||insideHouse||robCD>0)return false;
+  const d=door();if(!d||d[0]==='jail'||d[0].startsWith('casa'))return false;
+  if(P.w<=0){toast('Equipe uma arma no inventário para roubar.');return false}
+  robShop=d;robProg=0;toast('💰 Roubo iniciado em '+d[3]+'! Continue perto da entrada.');return true;
+}
+bS.onpointerdown=v=>{v.preventDefault();bS.setPointerCapture(v.pointerId);squarePointer=v.pointerId;squareHeld=false;K.e=1;K._eHeld=1;
+  clearTimeout(squareHoldTimer);squareHoldTimer=setTimeout(()=>{squareHeld=true;if(!startSquareRobbery())toast(insideHouse?'🏠 Explore a casa e segure □ perto dos objetos.':'Segure □ na porta de uma loja e equipe uma arma para roubar.');},480);
+};
+bS.onpointerup=bS.onpointercancel=v=>{clearTimeout(squareHoldTimer);K.e=0;K._eHeld=0;if(!squareHeld&&run)act();squarePointer=null;squareHeld=false};
 tap('dL',()=>sw(-1));tap('dR',()=>sw(1));tap('sel',()=>{if(run)toast('△ ataca • □ interage • START salva')});tap('sta',()=>{if(run&&!P.jail)sv()});
 const OPEN_AREAS=[{id:'beach',x:5300,y:2800,r:240},{id:'park',x:1450,y:3212,r:180},{id:'theme',x:3850,y:2250,r:205}];
 const nearOpenArea=()=>OPEN_AREAS.find(a=>Math.hypot(P.x-a.x,P.y-a.y)<a.r);
-const door=()=>{const h=SPC.find(s=>s[0].startsWith('casa')&&Math.hypot(P.x-(s[1]*S+250),P.y-(s[2]*S+S+12))<95);if(h)return h;return SPC.find(s=>!['beach','park','theme'].includes(s[0])&&Math.hypot(P.x-(s[1]*S+250),P.y-(s[2]*S+S+12))<60)};
+// Casas: porta na fachada sul (z + 322); lojas: ponto frontal padrão.
+const houseDoor=()=>SPC.find(s=>s[0].startsWith('casa')&&Math.hypot(P.x-(s[1]*S+250),P.y-(s[2]*S+282))<155);
+const door=()=>{const h=houseDoor();if(h)return h;return SPC.find(s=>!['beach','park','theme'].includes(s[0])&&!s[0].startsWith('casa')&&Math.hypot(P.x-(s[1]*S+250),P.y-(s[2]*S+282))<105)};
 const nearV=()=>vs.find(v=>v!=P.v&&Math.hypot(P.x-v.x,P.y-v.y)<48);
-function toggleVehiclePassenger(){const v=P.v||nearV();if(!v){toast('Chegue perto de um carro ou moto para colocar/tirar o passageiro.');return}v.passenger=!v.passenger;toast(v.passenger?'🧍 Passageiro entrou no veículo!':'🧍 Passageiro saiu do veículo.')}
-function act(){if(!run||M||dead)return;if(!P.jail&&!P.v&&!insideHouse&&Math.hypot(P.x-QX,P.y-QY)<55){questTalk();return}
+function toggleVehiclePassenger(){const v=P.v||nearV();if(!v){toast('Chegue perto de um veículo para colocar/tirar o passageiro.');return}v.passenger=!v.passenger;toast(v.passenger?'🧍 Passageiro entrou no veículo!':'🧍 Passageiro saiu do veículo.')}
+function startSwim(){if(P.v||insideHouse)return;const inSea=P.x>6200&&P.x<6395&&P.y>1450&&P.y<4300;if(!inSea){toast('Vá até a água da praia para tomar banho.');return}M=1;const c=$('story');show('story');c.innerHTML=`<div class="storyCard"><div style="font-size:56px">🏊</div><h2>BANHO DE MAR</h2><p>Você entra no mar, nada um pouco e se refresca.</p><button id="swimDone">SAIR DA ÁGUA</button></div>`;$('swimDone').onclick=()=>{show('story',0);M=0;P.thirst=Math.min(100,P.thirst+12);P.sl=Math.min(100,P.sl+12);toast('🌊 Banho concluído! Você se refrescou.')}}
+const WAR_WEAPONS=[1,2,3,4,5];let warActive=false,warKills=0;
+function startGangWar(){if(!run){toast('Entre no jogo antes de iniciar uma guerra.');return}if(!gangName){toast('Crie sua gangue primeiro no menu Gangues.');return}const picks=[];while(picks.length<5){const w=WAR_WEAPONS[Math.floor(R()*WAR_WEAPONS.length)];if(!picks.includes(w))picks.push(w)}P.inventory=P.inventory||[];P.inventory=picks.map(w=>'Arma '+WN[w]);P.ow=Math.max(...picks);P.w=picks[0];spawnMissionRivals(5,P.x+180,P.y+180);np.slice(-5).forEach((n,i)=>{n.hp=95;n.w=WAR_WEAPONS[i];n.missionEnemy=true;n.warEnemy=true});warActive=true;warKills=0;const c=$('cg');M=1;show('cg');c.innerHTML=`<div id="gangCard"><h2>⚔️ GUERRA DE GANGUES</h2><p>Você recebeu 5 armas aleatórias:</p><p>${picks.map(w=>esc(WN[w])).join(' • ')}</p><p>Derrote os 5 rivais. Troque de arma com ○.</p><button id="warFight">COMEÇAR BATALHA</button></div>`;$('warFight').onclick=()=>{show('cg',0);M=0;toast('🔥 A batalha começou!')};persistGame()}
+function act(){if(!run||M||dead)return;
+if(P.x>6200&&P.x<6395&&P.y>1450&&P.y<4300){startSwim();return}if(!P.jail&&!P.v&&!insideHouse&&Math.hypot(P.x-QX,P.y-QY)<55){questTalk();return}
 if(currentCourt()&&!P.v){kickBall();return}
-if(insideHouse){if(P.y>78){leaveHouse();return}stealNearby();return}
+if(insideHouse){if(P.y>70){leaveHouse();return}stealNearby();return}
 if(MS[mi]&&MS[mi][1]==='pickup'&&missionTarget&&Math.hypot(P.x-missionTarget.x,P.y-missionTarget.y)<105){const label=missionTarget.label;missionTarget=null;if(missionMarker){cityGroup.remove(missionMarker);missionMarker=null}toast('📦 Encomenda recuperada: '+label);ev('pickup');return}
 if(P.jail)return jact();
 if(P.v){const v=P.v;P.v=null;v.v=0;P.h=v.z>6?v.z:0;P.vy=0;const a=v.a+PI/2;for(const r of[30,0,-30]){const nx=v.x+Math.cos(a)*r,ny=v.y+Math.sin(a)*r;if(free(nx,ny)||v.z>6){P.x=nx;P.y=ny;return}}P.x=(v.x/S|0)*S+50;P.y=v.y;return}
+// A entrada da casa tem prioridade sobre áreas abertas e roubo de lojas.
+const hd=houseDoor();if(hd){robShop=null;robProg=0;enterHouse();return}
 const openArea=nearOpenArea();if(openArea){const [title,items]=SH[openArea.id]();om(title,items);return}
 // Brincar com pet
 if(butler&&Math.hypot(P.x-butler.x,P.y-butler.y)<85){om('🎩 Mordomo particular',[['🍽️ Preparar lanche',0,()=>{P.hu=100;toast('O mordomo preparou um lanche!')}],['🥤 Servir água',0,()=>{P.thirst=100;toast('O mordomo trouxe água!')}],['🧹 Organizar inventário',0,()=>{P.inventory.push('Kit organizado');toast('O mordomo organizou seus itens!')}],['💤 Preparar descanso',0,()=>{P.sl=100;toast('O mordomo preparou seu descanso.')}]]);return}
 if(pet&&Math.hypot(P.x-pet.x,P.y-pet.y)<40){pet.hap=Math.min(100,(pet.hap||50)+25);P.hu=Math.min(100,P.hu+5);toast(`🎾 Brincando com o pet! Felicidade: ${pet.hap|0}%`);if(pet.hap>=80)toast('🐾 Seu pet está muito feliz e te segue melhor!');return}
 const d=door();if(d){
   if(d[0].startsWith('casa')){enterHouse();return}
-  // Com arma: segura o botão △ / E para roubar a loja
-  if(d[0]!=='casa'&&d[0]!=='jail'&&d[0]!=='air'&&P.w>0&&robCD<=0){
-    if(!robShop){robShop=d;robProg=0;toast('💰 Segure o □ / E para roubar '+d[3]+'!');}
-    return;
-  }
-  // Sem arma ou loja normal: abre o menu
+  // □ sempre entra/abre o estabelecimento. O roubo fica no botão 💰 separado.
   ev('go',d[0]);if(d[0]==='roupa'){skinMenu();return}const[t,it]=SH[d[0]]();om(t,it);return}
 const v=nearV();if(v){P.v=v;ev('veh',v.t)}}
 function jact(){const dh=Math.hypot(P.x-(JX+700),P.y-(JZ+130)),db=Math.hypot(P.x-(JX+130),P.y-(JZ+420));
@@ -564,11 +672,11 @@ function out(w,s){P.jail=0;P.x=7*S+250;P.y=4*S+40;wanted=w;P.hp=Math.max(P.hp,50
 function arrest(){P.v=null;P.w=P.ow=0;wanted=0;clrC();P.jail=120;P.x=JX+400;P.y=JZ+300;P.h=0;P.dig=0;P.bust=0;snap=1;ev('jail');toast('🚔 Preso por 2 minutos! Sem armas.')}
 // ---- combate
 const nearT=r=>{let b=null,bd=r;for(const t of[...np,...cops]){const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;b=t}}return b};
-function hit(t,d){t.hp-=d;t.fl=3;if(t.hp<=0){EG.remove(t.m);const i=np.indexOf(t);if(i>=0){if(P.partner===t){P.partner=null;P.love=0;toast('💔 Seu par foi nocauteado...')}np.splice(i,1);earn(5+R()*25|0);if(t.missionEnemy){ev('missionKO');toast('⭐ Rival derrotado!')}else{wanted=Math.min(5,wanted+.6);ev('ko')}}else{cops.splice(cops.indexOf(t),1);wanted=Math.min(5,wanted+1)}}}
-function resp(){dead=0;P.hp=P.mh;P.hu=70;P.sl=50;P.$=P.$*.8|0;P.x=650;P.y=840;P.h=0;P.v=null;wanted=0;clrC();snap=1;toast('🏥 Você acordou... perdeu 20% do dinheiro')}
+function hit(t,d){t.hp-=d;t.fl=3;if(t.hp<=0){EG.remove(t.m);const i=np.indexOf(t);if(i>=0){if(P.partner===t){P.partner=null;P.love=0;toast('💔 Seu par foi nocauteado...')}np.splice(i,1);earn(5+R()*25|0);if(t.missionEnemy){ev('missionKO');if(t.warEnemy&&warActive){warKills++;toast('⚔️ Rival da guerra derrotado! '+warKills+'/5');if(warKills>=5){warActive=false;earn(500);toast('🏆 SUA GANGUE VENCEU A GUERRA! +$500')}}else toast('⭐ Rival derrotado!')}else{wanted=Math.min(5,wanted+.6);ev('ko')}}else{cops.splice(cops.indexOf(t),1);wanted=Math.min(5,wanted+1)}}}
+function resp(){kiteStop();dead=0;P.hp=P.mh;P.hu=70;P.sl=50;P.$=P.$*.8|0;P.x=650;P.y=840;P.h=0;P.v=null;wanted=0;clrC();snap=1;toast('🏥 Você acordou... perdeu 20% do dinheiro')}
 function jup(dt){P.jail-=dt;P.jc-=dt;const[ix,iy,m]=mvv();if(m>.1){P.a=Math.atan2(iy,ix);P.x=Math.max(JX+40,Math.min(JX+760,P.x+ix*150*dt));P.y=Math.max(JZ+70,Math.min(JZ+480,P.y+iy*150*dt))}
 gd.x+=gd.d*80*dt;if(gd.x>JX+650||gd.x<JX+250)gd.d*=-1;if(P.jail<=0)out(0,'🔓 Pena cumprida. Você está livre!')}
-function upd(dt){T+=dt;updateSports(dt);if(dead){dead-=dt;if(dead<=0)resp();return}
+function upd(dt){T+=dt;updateSports(dt);kiteUpdate(dt);if(dead){dead-=dt;if(dead<=0)resp();return}
 const rI=(K[']']||K.arrowright?1:0)-(K['[']||K.arrowleft?1:0)+rx;cy+=rI*dt*camSens;camH=Math.max(12,Math.min(140,camH+ry*60*dt));
 if(P.jail)return jup(dt);
 const[ix,iy,m]=mvv(),v=P.v,f=v&&(VT[v.t].f||v.flyCheat||cheatFlyCar),al=(K.up||K.arrowup?1:0)-(K.dn||K.arrowdown?1:0);
@@ -611,10 +719,10 @@ if(P.partner&&P.partner.m){const pr=P.partner;const dx=P.x-25-pr.x,dy=P.y+15-pr.
 // Gangue segue
 for(const g of gang){if(g&&g.m&&g.hp>0){const dx=P.x-40-g.x,dy=P.y-30-g.y;const dist=Math.hypot(dx,dy)||1;if(dist>30){g.x+=dx/dist*70*dt;g.y+=dy/dist*70*dt;g.r=Math.atan2(dy,dx);g.fl=0}}}
 if(job){job.t-=dt;if(Math.hypot(P.x-job.x,P.y-job.y)<50){const p=job.race?250:100+Math.max(0,job.t|0)*2;earn(p);if(job.race)toast(`🏁 Corrida concluída! +$${p}`);else{ev('work');toast(`📦 Entrega feita! +$${p}`)}job=null}}
-// Roubo de loja: segura □ / E para progredir
-if(robShop&&!insideHouse){const dx=P.x-(robShop[1]*S+250),dy=P.y-(robShop[2]*S+S+12);
-  if(Math.hypot(dx,dy)>80||P.v||!K.e){
-    if(robProg>5)toast('❌ Roubo cancelado (soltou o □)');
+// Roubo de loja: iniciado pelo botão 💰; fique perto da porta até concluir
+if(robShop&&!insideHouse){const dx=P.x-(robShop[1]*S+250),dy=P.y-(robShop[2]*S+282);
+  if(Math.hypot(dx,dy)>105||P.v){
+    if(robProg>5)toast('❌ Roubo cancelado (você se afastou)');
     robShop=null;robProg=0;
   }else{
     robProg+=dt*28;
@@ -624,7 +732,7 @@ if(robShop&&!insideHouse){const dx=P.x-(robShop[1]*S+250),dy=P.y-(robShop[2]*S+S
       if(!fence)fence={x:P.x+800,y:P.y+600};
       ev('rob');
       if(R()<.4){drugs+=1+R()*2|0;toast(`💰 ROUBO FEITO! +drogas também. Entregue o saque na seta!`);}else toast(`💰 ROUBO FEITO! Leve o saque até a seta amarela para receber $${money}`);
-    }else if((robProg*2|0)%20===0)toast(`💰 Segure □ — ${robShop[3]} ${robProg|0}%`);
+    }else if((robProg*2|0)%20===0)toast(`💰 Roubo em andamento — ${robShop[3]} ${robProg|0}%`);
   }
 }
 // Entrega do saque
@@ -646,7 +754,7 @@ if(pet){pet.m.position.set(pet.x,0,pet.y);pet.m.rotation.y=-P.a}
 const gm=P.jail?(gd.m||(gd.m=mkP('#1e3a8a','#d99b72','#202a38',0),EG.add(gd.m),gd.m)):gd.m;if(gm){gm.visible=!!P.jail;gm.position.set(gd.x,0,gd.y);gm.rotation.y=gd.d>0?0:PI}
 jb.visible=!!job;if(job)jb.position.set(job.x,250,job.y);
 const d=v?(v.t=='c'?105:v.t=='m'?85:170):64,by=(v?v.z:0)+P.h,hh=camH*(v?1.5:1),k=snap?1:Math.min(1,dt*8);snap=0;
-cam.position.x+=(P.x-Math.cos(cy)*d-cam.position.x)*k;cam.position.y+=(Math.max(6,by+hh)-cam.position.y)*k;cam.position.z+=(P.y-Math.sin(cy)*d-cam.position.z)*k;cam.lookAt(P.x,by+10,P.y);
+if(kiteActive&&kiteObj){const tx=kiteObj.position.x,ty=kiteObj.position.y,tz=kiteObj.position.z;cam.position.x+=(tx-Math.cos(cy)*115-cam.position.x)*Math.min(1,dt*4);cam.position.y+=(ty+75-cam.position.y)*Math.min(1,dt*4);cam.position.z+=(tz-Math.sin(cy)*115-cam.position.z)*Math.min(1,dt*4);cam.lookAt(tx,ty,tz)}else{cam.position.x+=(P.x-Math.cos(cy)*d-cam.position.x)*k;cam.position.y+=(Math.max(6,by+hh)-cam.position.y)*k;cam.position.z+=(P.y-Math.sin(cy)*d-cam.position.z)*k;cam.lookAt(P.x,by+10,P.y)}
 cv.style.transform=P.drunk>0?`rotate(${Math.sin(T*2)*1.5}deg) scale(1.06)`:'';rd.render(sc,cam)}
 const STORY=[
 {title:'🎬 CAPÍTULO 1 — UMA NOVA VIDA',body:'Davi: “Você é novo por aqui? Preciso de alguém que saiba dirigir. Primeiro, aparece na oficina. Tenho um carro esperando.”',scene:'OBJETIVO: encontre Davi, pegue o carro e teste o veículo pelas avenidas. A cidade está aberta.'},
@@ -666,25 +774,25 @@ if(court){
   $('h').innerHTML=`<b>🏟️ ${label}</b><br>🏃 ${P.sp|0} velocidade &nbsp;❤️ ${P.hp|0}<br>💵 $${P.$|0}<br>△ CHUTAR / ARREMESSAR`;
 }else{
   const sk=SKINS[currentSkin];
-  $('h').innerHTML=`${sky} ${String(hr).padStart(2,'0')}:${String(mins).padStart(2,'0')} &nbsp;❤️ ${P.hp|0}/${P.mh} &nbsp;🍔 ${P.hu|0} &nbsp;🥤 ${P.thirst|0} &nbsp;💵 $${P.$|0} &nbsp;🏦 $${P.bank||0} &nbsp;${'★'.repeat(Math.ceil(wanted))||'☆'} &nbsp;${WN[P.w]}<br>${weather} &nbsp;🎭 ${sk?sk.name:'Normal'}${sk&&sk.powers[0]?` | L1:${sk.powers[0].slice(0,8)} L2:${sk.powers[1].slice(0,8)} R1:${sk.powers[2].slice(0,8)}`:''}<br>🎯 ${m&&!missionOk?'Fale com o NPC Tio Zé (❗) para pegar a missão':m?`Missão ${mi+1}/${MS.length}: ${m[0]}${m[1]==='drive'?` (${missionDrive|0}/650m)`:m[3]>1?` (${pr|0}/${m[3]})`:''}`:(mi>=MS.length?'História completa! 🏆':'Missão inicializando...')}${job?`<br>📦 Entrega: ${Math.max(0,job.t|0)}s`:''}${P.jail?`<br>🔒 Preso: ${Math.max(0,P.jail)|0}s`:''}${insideHouse?`<br>🏠 Casa • 👜 ${stolenItems}`:''}${lootBag>0?`<br>👜 Saque $${lootBag} → seta`:''}${pet?`<br>🐾 ${pet.hap|0}%`:''}${P.partner?`<br>💕 ${P.love|0}%`:''}${P.v&&P.v.passenger?'<br>🧍 Passageiro a bordo':''}${drugs>0?`<br>💊 ${drugs}`:''}${gang.length?`<br>🔫 Gang ${gang.length}`:''}`;
+  $('h').innerHTML=`${sky} ${String(hr).padStart(2,'0')}:${String(mins).padStart(2,'0')} &nbsp;❤️ ${P.hp|0}/${P.mh} &nbsp;🍔 ${P.hu|0} &nbsp;🥤 ${P.thirst|0} &nbsp;💵 $${P.$|0} &nbsp;🏦 $${P.bank||0} &nbsp;${'★'.repeat(Math.ceil(wanted))||'☆'} &nbsp;${WN[P.w]}<br>${weather} &nbsp;🎭 ${sk?sk.name:'Normal'}${sk&&sk.powers[0]?` | L1:${sk.powers[0].slice(0,8)} L2:${sk.powers[1].slice(0,8)} R1:${sk.powers[2].slice(0,8)}`:''}<br>🎯 ${m&&!missionOk?'Fale com o NPC Tio Zé (❗) para pegar a missão':m?`Missão ${mi+1}/${MS.length}: ${m[0]}${m[1]==='drive'?` (${missionDrive|0}/650m)`:m[3]>1?` (${pr|0}/${m[3]})`:''}`:(mi>=MS.length?'História completa! 🏆':'Missão inicializando...')}${job?`<br>📦 Entrega: ${Math.max(0,job.t|0)}s`:''}${P.jail?`<br>🔒 Preso: ${Math.max(0,P.jail)|0}s`:''}${insideHouse?`<br>🏠 Casa • 👜 ${stolenItems}`:''}${kiteActive?'<br>🪁 Pipa no ar — controle pelas setas da direita':''}${lootBag>0?`<br>👜 Saque $${lootBag} → seta`:''}${pet?`<br>🐾 ${pet.hap|0}%`:''}${P.partner?`<br>💕 ${P.love|0}%`:''}${P.v&&P.v.passenger?'<br>🧍 Passageiro a bordo':''}${drugs>0?`<br>💊 ${drugs}`:''}${gang.length?`<br>🔫 Gang ${gang.length}`:''}`;
 }
 let h='';if(P.jail)h=Math.hypot(P.x-(JX+130),P.y-(JZ+420))<70?'△: trabalhar (-10s)':Math.hypot(P.x-(JX+700),P.y-(JZ+130))<70?'△: cavar túnel':'Vá ao trabalho ou túnel';
-else if(insideHouse)h=P.y>78?'△: SAIR DA CASA':'△: PEGAR ITEM / EXPLORAR A CASA';
+else if(insideHouse)h=P.y>70?'□: SAIR DA CASA':'□: PEGAR ITEM / EXPLORAR A CASA';
 else if(robShop&&!insideHouse)h='SEGURE □ para roubar!';
 else if(MS[mi]&&MS[mi][1]==='pickup'&&missionTarget&&Math.hypot(P.x-missionTarget.x,P.y-missionTarget.y)<105)h='△: PEGAR ENCOMENDA';
 else if(lootBag>0)h='Siga a seta amarela e entregue o saque';
-else if(P.v)h='△: sair • H/PASS.: passageiro'+(P.v.t==='m'?' • G/GRAU: empinar':'')+(VT[P.v.t].f?' • R2/L2 altitude':'');
-else{const area=nearOpenArea();const d=door();if(area)h='△: aproveitar — '+(area.id==='beach'?'PRAIA':area.id==='park'?'PARQUE':'PARQUE DE DIVERSÕES');else if(d)h=d[0].startsWith('casa')?'△: ENTRAR NA CASA':(P.w>0&&d[0]!=='jail'?'SEGURE □ para ROUBAR':'△: entrar — '+d[3]);
+else if(P.v)h='△: sair • H/PASS.: passageiro'+(P.v.t==='m'?' • G/GRAU: empinar':'')+(VT[P.v.t].f?' • L2 altitude':'');
+else{const area=nearOpenArea();const d=door();const hd=houseDoor();if(hd)h='□: ENTRAR NA '+hd[3].toUpperCase();else if(P.x>6200&&P.x<6395&&P.y>1450&&P.y<4300)h='△: TOMAR BANHO / NADAR';else if(area)h='△: aproveitar — '+(area.id==='beach'?'PRAIA':area.id==='park'?'PARQUE':'PARQUE DE DIVERSÕES');else if(d)h=d[0].startsWith('casa')?'□: ENTRAR NA CASA • SEGURE □ PARA ROUBAR':'□: ENTRAR — '+d[3]+' • SEGURE □ PARA ROUBAR (com arma)';
 else if(nearV())h='△: entrar no veículo • H/PASS.: passageiro';
 else if(pet&&Math.hypot(P.x-pet.x,P.y-pet.y)<40)h='△: brincar com pet';
 else if(np.some(n=>Math.hypot(n.x-P.x,n.y-P.y)<38))h='○ Bola: namorar / trocar arma';
 else if(court)h='△: jogar bola • Chegue perto da bola';
-else h='△: socar/atirar • □: interagir • ○: trocar arma'}if(!P.jail&&!P.v&&!insideHouse&&Math.hypot(P.x-QX,P.y-QY)<55)h='□ / E: PEGAR MISSÕES com Tio Zé';$('hint').textContent=h;
-$('wst').style.display=dead?'flex':'none';$('vg').style.opacity=P.hp<30&&!dead?.6:0;
+else h='△: socar/atirar • □: interagir • ○: trocar arma'}if(!P.jail&&!P.v&&!insideHouse&&Math.hypot(P.x-QX,P.y-QY)<55)h='□ / E: PEGAR MISSÕES com Tio Zé';$('hint').textContent=h;const rb=$('robBtn'),rd=door();rb.style.display=(!P.jail&&!P.v&&!insideHouse&&robCD<=0&&rd&&rd[0]!=='jail'&&!rd[0].startsWith('casa'))?'block':'none';
+$('wst').style.display=dead?'flex':'none';$('vg').style.opacity=P.hp<30&&!dead?.6:0;$('kiteBtn').style.display=run&&!M?'block':'none';const ku=$('kiteUseBtn');if(ku){ku.style.display=run&&!M&&kiteSelected>=0&&kiteOwned.includes(kiteSelected)?'block':'none';ku.textContent=kiteActive?'🪁 RECOLHER PIPA':'🪁 USAR PIPA'}const grau=$('bWheel'),rightStick=$('sR'),onBike=!!(P.v&&P.v.t==='m');if(grau)grau.style.display='none';if(rightStick)rightStick.classList.toggle('wheelie-mode',onBike)
 const ar=$('ar');const target=job|| (lootBag>0&&fence?fence:null)||missionTarget;
 ar.style.display=target?'block':'none';
 if(target)ar.style.transform=`rotate(${(Math.atan2(target.y-P.y,target.x-P.x)-cy)*180/PI-90}deg)`}
-let lt=0;(function f(t){requestAnimationFrame(f);const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(!run)return;autoSaveClock+=dt;if(autoSaveClock>=10){autoSaveClock=0;persistGame()}toastT-=dt;if(toastT<=0)$('t').textContent='';if(!M)upd(dt);dr(dt);H0+=dt;if(H0>.1){H0=0;hud()}})(0);
+let lt=0;(function f(t){requestAnimationFrame(f);const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(!run)return;autoSaveClock+=dt;if(run&&!M)playSeconds+=dt;if(autoSaveClock>=5){autoSaveClock=0;persistGame();saveStats();flashSave()}toastT-=dt;if(toastT<=0)$('t').textContent='';if(!M)upd(dt);dr(dt);H0+=dt;if(H0>.1){H0=0;hud()}})(0);
 // ---- telas
 
 function hashLocalPassword(value){let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
@@ -692,10 +800,10 @@ function readAccounts(){try{return JSON.parse(localStorage.getItem(accountStoreK
 function authDone(name){activeAccount=name;show('auth',0);show('ti',1);$('signedUser').textContent='👤 Conta: '+name;}
 function authAction(create){const name=$('authUser').value.trim().toLowerCase(),pass=$('authPass').value;if(!/^[a-z0-9_]{3,18}$/.test(name)){$('authMsg').textContent='Use um nome de 3 a 18 caracteres: letras, números ou _.';return}if(pass.length<4){$('authMsg').textContent='A senha precisa ter pelo menos 4 caracteres.';return}const users=readAccounts(),hash=hashLocalPassword(pass);if(create){if(users[name]){$('authMsg').textContent='Esse usuário já existe neste aparelho. Entre na conta.';return}users[name]={hash,created:Date.now()};localStorage.setItem(accountStoreKey,JSON.stringify(users));authDone(name);toast('Conta criada! Bem-vindo ao RRT.')}else{if(!users[name]||users[name].hash!==hash){$('authMsg').textContent='Usuário ou senha incorretos.';return}authDone(name);toast('Login realizado!')}}
 function onlineInfo(){show('ti',0);show('auth',0);show('cg',1);const c=$('cg');c.innerHTML=`<div id="gangCard"><div style="font-size:34px">🌐 RRT ONLINE</div><h2>Central da Cidade</h2><p style="color:#9ff2ff;font-weight:800">● CENTRAL ABERTA</p><p>Prepare seu perfil, organize sua gangue e convide amigos para combinar partidas.</p><div style="padding:12px;border-radius:12px;background:#08131fcc;text-align:left"><b>Estado da conexão</b><p style="margin:6px 0;color:#ffd166">Modo Online: toque em ENTRAR, sem criar sala</p><small>Esta versão é HTML local. Para ver outros jogadores em tempo real, o jogo precisa de um servidor online. Não mostramos jogadores falsos.</small></div><button id="onlineGang">🛡️ GERENCIAR GANGUE</button><button id="onlineRoom">🎮 ENTRAR NO MODO ONLINE</button><button id="onlineBack">VOLTAR</button></div>`;$('onlineGang').onclick=gangHub;$('onlineRoom').onclick=()=>netMenu();$('onlineBack').onclick=()=>{show('cg',0);if(activeAccount)show('ti',1);else show('auth',1)}}
-function gangHub(){show('ti',0);show('auth',0);show('cg',1);let c=$('cg');let stored={};try{stored=JSON.parse(localStorage.getItem(gangKey())||'{}')}catch{}if(!gangName)gangName=stored.name||'';gangSavedCount=Math.max(gangSavedCount,Number(stored.count)||0);c.innerHTML=`<div id="gangCard"><div style="font-size:32px">🛡️ GANGUES RRT</div><h2>${gangName?gangName.replace(/[<>]/g,''):'Sua gangue'}</h2><p>Crie sua equipe, escolha um nome e recrute moradores para acompanhar você pela cidade.</p><input id="gangNameInput" maxlength="22" placeholder="Nome da gangue" value="${gangName.replace(/[&<>"']/g,'')}"><button id="gangCreate">${gangName?'SALVAR NOME':'CRIAR GANGUE'}</button><div style="margin:12px 0;padding:12px;background:#08131f;border-radius:12px;text-align:left"><b>👑 Líder:</b> ${activeAccount||'Jogador'}<br><b>👤 Membros recrutados:</b> ${Math.max(gangSavedCount,gang.length)}/5<br><b>🟢 Membros nesta sessão:</b> ${gang.length}/5</div><p>Como recrutar: aproxime-se de um morador e aperte ○. Até 5 membros podem acompanhar você nesta sessão.</p><button id="gangRecruit">ℹ️ COMO RECRUTAR</button><button id="gangBack">VOLTAR</button></div>`;$('gangCreate').onclick=()=>{const v=$('gangNameInput').value.trim();if(v.length<3){toast('O nome precisa ter pelo menos 3 letras.');return}gangName=v;localStorage.setItem(gangKey(),JSON.stringify({name:gangName,count:Math.max(gangSavedCount,gang.length)}));persistGame();toast('🛡️ Gangue criada!');gangHub()};$('gangRecruit').onclick=()=>toast('Aproxime-se de um NPC e aperte ○ para recrutar.');$('gangBack').onclick=()=>{show('cg',0);show('ti',1)}}
+function gangHub(){show('ti',0);show('auth',0);show('cg',1);let c=$('cg');let stored={};try{stored=JSON.parse(localStorage.getItem(gangKey())||'{}')}catch{}if(!gangName)gangName=stored.name||'';gangSavedCount=Math.max(gangSavedCount,Number(stored.count)||0);c.innerHTML=`<div id="gangCard"><div style="font-size:32px">🛡️ GANGUES RRT</div><h2>${gangName?gangName.replace(/[<>]/g,''):'Sua gangue'}</h2><p>Crie sua equipe, escolha um nome e recrute moradores para acompanhar você pela cidade.</p><input id="gangNameInput" maxlength="22" placeholder="Nome da gangue" value="${gangName.replace(/[&<>"']/g,'')}"><button id="gangCreate">${gangName?'SALVAR NOME':'CRIAR GANGUE'}</button><div style="margin:12px 0;padding:12px;background:#08131f;border-radius:12px;text-align:left"><b>👑 Líder:</b> ${activeAccount||'Jogador'}<br><b>👤 Membros recrutados:</b> ${Math.max(gangSavedCount,gang.length)}/5<br><b>🟢 Membros nesta sessão:</b> ${gang.length}/5</div><p>Como recrutar: aproxime-se de um morador e aperte ○. Até 5 membros podem acompanhar você nesta sessão.</p><input id="gangInviteNick" maxlength="18" placeholder="Nick EXATO do jogador online"><button id="gangInvite">✉️ CONVIDAR PELO NICK EXATO</button><button id="gangWar">⚔️ INICIAR GUERRA DE GANGUES</button><button id="gangRecruit">ℹ️ COMO RECRUTAR</button><button id="gangBack">VOLTAR</button></div>`;$('gangCreate').onclick=()=>{const v=$('gangNameInput').value.trim();if(v.length<3){toast('O nome precisa ter pelo menos 3 letras.');return}gangName=v;localStorage.setItem(gangKey(),JSON.stringify({name:gangName,count:Math.max(gangSavedCount,gang.length)}));persistGame();toast('🛡️ Gangue criada!');gangHub()};$('gangInvite').onclick=()=>{const nick=$('gangInviteNick').value;if(!nick){toast('Digite o nick completo.');return}const found=Object.entries(NET.conns).find(([id])=>NET.nicks[id]===nick);if(!found){toast('Nick não encontrado. Digite exatamente como aparece no jogo online.');return}found[1].send({t:'gangInvite',gang:gangName||'Gangue RRT',from:myNick()});toast('Convite enviado para '+nick)};$('gangWar').onclick=()=>{show('cg',0);M=0;startGangWar()};$('gangRecruit').onclick=()=>toast('Convites de jogadores exigem conexão online e o nick escrito exatamente.');$('gangBack').onclick=()=>{show('cg',0);show('ti',1)}}
 $('launchEnter').onclick=()=>{show('launch',0);show('auth',1)};
 $('authCreate').onclick=()=>authAction(true);$('authLogin').onclick=()=>authAction(false);$('authOnline').onclick=onlineInfo;$('onlineBtn').onclick=onlineInfo;$('gangBtn').onclick=gangHub;
-$('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')authAction(false)});document.addEventListener('visibilitychange',()=>{if(run)persistGame()});window.addEventListener('beforeunload',()=>{if(run)persistGame()});
+$('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')authAction(false)});document.addEventListener('visibilitychange',()=>{if(run)persistGame()});window.addEventListener('beforeunload',()=>{if(run)persistGame()});window.addEventListener('pagehide',()=>{if(run)persistGame()});
 $('pl').onclick=()=>{show('ti',0);const c=$('ch');show('ch');c.innerHTML=`<h2>Escolha seu personagem</h2><p>Complete missões da história para liberar os personagens principais.</p><p>Progresso: ${Number.isFinite(mi)?mi:0}/${MS.length} missões</p>`;CH.forEach(([n,d],i)=>{const progress=Number.isFinite(mi)?mi:0,need=i===0?0:i===1?8:18,ok=progress>=need;const b=document.createElement('button');b.disabled=!ok;b.innerHTML=`<b>${n}</b><br>${d}<br>${ok?'✅ LIBERADO':`🔒 Complete ${need} missões`}`;b.onclick=()=>{if(ok){show('ch',0);go(i)}};c.append(b)})};
 function cfg(){const c=$('cg');if(run)M=1;show('ti',0);show('cg');c.innerHTML='<h2>⚙ Configurações</h2>';
 [['Dificuldade: '+['Fácil','Normal','Difícil'][cfgD],()=>cfgD=(cfgD+1)%3],
@@ -731,7 +839,11 @@ function showAdmin(){
     ['⭐ Zerar estrelas',()=>{wanted=0;clrC();toast('Procurado zerado');}],
     ['⭐ 5 estrelas',()=>{wanted=5;toast('5 estrelas!');}],
     ['🚗 Spawn Carro',()=>{const m=mkV('c','#e74c3c');EG.add(m);vs.push({t:'c',x:P.x+40,y:P.y,a:P.a,v:0,z:0,m});toast('Carro spawnado');}],
+    ['🚌 Spawn Ônibus',()=>{const m=mkV('u','#1976d2');EG.add(m);vs.push({t:'u',x:P.x+55,y:P.y,a:P.a,v:0,z:0,m});toast('Ônibus spawnado');}],
+    ['🚲 Spawn Bicicleta',()=>{const m=mkV('b','#22a06b');EG.add(m);vs.push({t:'b',x:P.x+40,y:P.y,a:P.a,v:0,z:0,m});toast('Bicicleta spawnada');}],
+    ['🚐 Spawn Kombi',()=>{const m=mkV('q','#f4a340');EG.add(m);vs.push({t:'q',x:P.x+50,y:P.y,a:P.a,v:0,z:0,m});toast('Kombi spawnada');}],
     ['🏍️ Spawn Moto',()=>{const m=mkV('m','#f1c40f');EG.add(m);vs.push({t:'m',x:P.x+40,y:P.y,a:P.a,v:0,z:0,m});toast('Moto spawnada');}],
+    ['🛺 Spawn Triciclo',()=>{const m=mkV('tr','#16a085');EG.add(m);vs.push({t:'tr',x:P.x+40,y:P.y,a:P.a,v:0,z:0,m});toast('Triciclo spawnado');}],
     ['✈️ Spawn Helicóptero',()=>{const m=mkV('h','#c0392b');EG.add(m);vs.push({t:'h',x:P.x+50,y:P.y,a:P.a,v:0,z:30,m});toast('Helicóptero spawnado');}],
     ['💊 +10 Drogas',()=>{drugs+=10;toast('+10 drogas');}],
     ['🎯 Missão completa',()=>{if(MS[mi]){P.$+=MS[mi][4];toast('Missão '+ (mi+1)+' completa!');mi++;pr=0;}}],
@@ -746,7 +858,7 @@ function showAdmin(){
   ];
   opts.forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();if(!l.startsWith('⬅')&&!l.startsWith('📢')&&!l.startsWith('💸'))showAdmin();};c.append(b);});
 }
-$('cf').onclick=cfg;$('cfgBtn').onclick=cfg;$('admSide').onclick=askAdmin;$('skinBtn').onclick=skinMenu;$('invBtn').onclick=inventoryMenu;
+$('cf').onclick=cfg;$('cfgBtn').onclick=cfg;$('rankBtn').onclick=showRanks;$('rankMenuBtn').onclick=showRanks;$('admSide').onclick=askAdmin;$('skinBtn').onclick=skinMenu;$('invBtn').onclick=inventoryMenu;
 
 // ===== ADM + CHAT + VOZ ONLINE (PeerJS, sem servidor proprio) =====
 const ADM_CODE='157_6767';
@@ -758,12 +870,16 @@ function chatLog(html,cls=''){const L=$('chatLog'),F=$('chatFeed'),a=document.cr
 function gmsg(nick,text){const g=$('gmsg');g.innerHTML='📢 <b>ADM '+esc(nick)+'</b><br>'+esc(text);g.style.display='block';clearTimeout(gmsg.t);gmsg.t=setTimeout(()=>g.style.display='none',9000);chatLog('📢 <b>[ADM '+esc(nick)+']</b> '+esc(text),'adm')}
 const LOBBY='rrt-global-v1',RP={};
 function nameTag(t){const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.fillStyle='#000a';q.fillRect(0,0,256,64);q.fillStyle='#fff';q.font='bold 34px sans-serif';q.textAlign='center';q.fillText(String(t).slice(0,14),128,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(40,10,1);sp.position.y=30;sp.renderOrder=9;return sp}
-function rmRemote(id){const r=RP[id];if(r){sc.remove(r.m);delete RP[id]}}
+function rmRemote(id){const r=RP[id];if(r){sc.remove(r.m);if(r.kite){sc.remove(r.kite.g);sc.remove(r.kite.ln)}delete RP[id]}}
+function makeRemoteKite(){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(12,21);sh.lineTo(0,42);sh.lineTo(-12,21);sh.closePath();g.add(new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x67e8f9,side:THREE.DoubleSide})));g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-12,21,1),new THREE.Vector3(12,21,1),new THREE.Vector3(0,0,1),new THREE.Vector3(0,42,1)]),new THREE.LineBasicMaterial({color:0xffffff})));sc.add(g);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));sc.add(ln);return {g,ln}}
 function onData(conn,m){if(!m||typeof m!=='object')return;const id=conn.peer,nk=NET.nicks[id]||'?';
  if(m.t==='hi'){NET.nicks[id]=String(m.nick||'?').slice(0,18);chatLog('🟢 <b>'+esc(NET.nicks[id])+'</b> entrou na cidade','sys');netUi()}
  else if(m.t==='full'){toast('❌ Cidade cheia (8 jogadores). Tente mais tarde.');netStop()}
  else if(m.t==='peers'&&Array.isArray(m.list)){m.list.slice(0,8).forEach(i=>{if(i!==NET.peer.id&&!NET.conns[i])link(NET.peer.connect(i))})}
- else if(m.t==='pos'&&run){let r=RP[id];if(!r){const g=new THREE.Group(),pg=mkP(/^#[0-9a-f]{3,6}$/i.test(m.c)?m.c:'#ccc');g.add(pg,nameTag(nk));sc.add(g);r=RP[id]={m:g,pg,x:+m.x||0,y:+m.y||0,a:+m.a||0,vm:null,vt:'',v:''}}Object.assign(r,{tx:+m.x||0,ty:+m.y||0,ta:+m.a||0,th:+m.h||0,v:String(m.v||'').slice(0,1),z:+m.z||0})}
+ else if(m.t==='pos'&&run){let r=RP[id];if(!r){const g=new THREE.Group(),pg=mkP(/^#[0-9a-f]{3,6}$/i.test(m.c)?m.c:'#ccc');g.add(pg,nameTag(nk));sc.add(g);r=RP[id]={m:g,pg,x:+m.x||0,y:+m.y||0,a:+m.a||0,vm:null,vt:'',v:''}}Object.assign(r,{tx:+m.x||0,ty:+m.y||0,ta:+m.a||0,th:+m.h||0,v:String(m.v||'').slice(0,1),z:+m.z||0});const k=m.k||{};r.kiteActive=!!k.a;if(r.kiteActive){if(!r.kite)r.kite=makeRemoteKite();r.kx=+k.x||0;r.ky=+k.y||0;r.kz=+k.z||0}else if(r.kite){r.kite.g.visible=false;r.kite.ln.visible=false}}
+ else if(m.t==='kiteCut'&&String(m.to||'')===String(NET.peer&&NET.peer.id||'')){if(kiteActive){kiteStop();toast('✂️ Sua pipa foi cortada por '+esc(nk)+'!');chatLog('✂️ Sua pipa foi cortada por <b>'+esc(nk)+'</b>','sys')}}
+ else if(m.t==='gangInvite'){if(confirm('🛡️ '+String(m.from||'Jogador')+' convidou você para a gangue '+String(m.gang||'Gangue')+'. Aceitar?')){gangName=String(m.gang||'Gangue');localStorage.setItem(gangKey(),JSON.stringify({name:gangName,count:0}));conn.send({t:'gangAccept',to:m.from,gang:m.gang,member:myNick()});toast('Você aceitou o convite da gangue '+String(m.gang||''));persistGame()}else toast('Convite de gangue recusado.')}
+ else if(m.t==='gangAccept'&&String(m.to||'')===myNick()){toast('🛡️ '+String(m.member||'Jogador')+' entrou na sua gangue!');gangSavedCount=Math.min(5,gangSavedCount+1);persistGame()}
  else if(m.t==='chat')chatLog('<b>'+esc(nk)+':</b> '+esc(String(m.text).slice(0,200)))
  else if(m.t==='gmsg'&&m.adm)gmsg(nk,String(m.text).slice(0,200))
  else if(m.t==='money'&&m.adm&&run&&String(m.to).toLowerCase()===myNick().toLowerCase()){const a=Math.max(0,Math.min(1e7,Math.floor(+m.amt)||0));if(a){P.$+=a;toast('💸 O ADM '+nk+' te deu $'+a+'!');chatLog('💸 Você recebeu <b>$'+a+'</b> do ADM','adm');conn.send({t:'moneyok',to:myNick(),amt:a})}}
@@ -803,22 +919,47 @@ $('chatBtn').onclick=()=>chatToggle();$('micBtn').onclick=micToggle;$('chatX').o
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')chatSend()});window.addEventListener('beforeunload',()=>{try{NET.peer&&NET.peer.destroy()}catch{}});
 
 $('onlineBtn').onclick=()=>{netJoin();$('pl').onclick()};$('authOnline').onclick=()=>netMenu();
-setInterval(()=>{const o=$('onl');o.style.display=NET.on&&run?'block':'none';if(NET.on)o.textContent=NET.ready?'🌐 ONLINE • '+(Object.keys(NET.conns).length+1)+' jogador(es)':'🌐 conectando...';if(NET.ready&&run&&P)netSend({t:'pos',x:P.x|0,y:P.y|0,a:+P.a.toFixed(2),h:P.h|0,c:P.col,v:P.v?P.v.t:'',z:P.v?P.v.z|0:0})},100);
+setInterval(()=>{const o=$('onl');o.style.display=NET.on&&run?'block':'none';if(NET.on)o.textContent=NET.ready?'🌐 ONLINE • '+(Object.keys(NET.conns).length+1)+' jogador(es)':'🌐 conectando...';if(NET.ready&&run&&P)netSend({t:'pos',x:P.x|0,y:P.y|0,a:+P.a.toFixed(2),h:P.h|0,c:P.col,v:P.v?P.v.t:'',z:P.v?P.v.z|0:0,k:{a:!!(kiteActive&&kiteObj),x:kiteObj?Math.round(kiteObj.position.x):0,y:kiteObj?Math.round(kiteObj.position.y):0,z:kiteObj?Math.round(kiteObj.position.z):0}})},100);
 (function rl(){requestAnimationFrame(rl);if(QN){QN.ex.rotation.y+=.05;QN.ex.position.y=40+Math.sin(performance.now()/300)*2;QN.m.visible=!!run}for(const id in RP){const r=RP[id];if(r.tx===undefined)continue;r.x+=(r.tx-r.x)*.3;r.y+=(r.ty-r.y)*.3;let d=r.ta-r.a;d=Math.atan2(Math.sin(d),Math.cos(d));r.a+=d*.3;
  if(r.v!==r.vt){if(r.vm){r.m.remove(r.vm);r.vm=null}if(r.v&&VT[r.v]){r.vm=mkV(r.v,'#99aab5');r.m.add(r.vm)}r.vt=r.v}
- r.pg.visible=!r.v;r.m.visible=!!run;r.m.position.set(r.x,r.v?r.z:(r.th||0),r.y);r.m.rotation.y=-r.a}})();
+ r.pg.visible=!r.v;r.m.visible=!!run;r.m.position.set(r.x,r.v?r.z:(r.th||0),r.y);r.m.rotation.y=-r.a;if(r.kite){r.kite.g.visible=!!r.kiteActive;r.kite.ln.visible=!!r.kiteActive;if(r.kiteActive){r.kite.g.position.set(r.kx,r.ky,r.kz);r.kite.g.rotation.y=0;r.kite.ln.geometry.setFromPoints([new THREE.Vector3(r.x,(r.th||0)+24,r.y),new THREE.Vector3(r.kx,r.ky,r.kz)])}}}})();
 
 // ===== NPC DE MISSOES: TIO ZE =====
 
 function questMark(x,y){const g=new THREE.Group(),r=new THREE.Mesh(new THREE.TorusGeometry(28,3,8,28),new THREE.MeshStandardMaterial({color:0x66ccff,emissive:0x0a4a6a,emissiveIntensity:.8}));r.rotation.x=-Math.PI/2;r.position.y=3;g.add(r);const b=new THREE.Mesh(new THREE.CylinderGeometry(2,2,70,8),new THREE.MeshBasicMaterial({color:0x66ccff,transparent:true,opacity:.35}));b.position.y=38;g.add(b);g.position.set(x,0,y);cityGroup.add(g);return g}
 function spawnQuestNpc(){const m=mkP('#2e7d32','#c58e70','#222222',0);m.add(nameTag('NPC DE MISSÕES • TIO ZÉ'));const ex=new THREE.Mesh(new THREE.OctahedronGeometry(3.2),new THREE.MeshBasicMaterial({color:0xffd34e}));ex.position.y=40;m.add(ex);m.position.set(QX,0,QY);m.rotation.y=-Math.PI;EG.add(m);QN={m,ex}}
 const closeQ=()=>{M=0;show('cg',0)};
-function questTalk(){M=1;const c=$('cg');show('cg');const m=MS[mi],done=mi>=MS.length;let h='<h2>📋 NPC DE MISSÕES — Tio Zé</h2>';
+function missionBrief(m){
+ const k=m[1],a=m[2];
+ const guide={
+  reach:'Siga a seta amarela até a oficina. Pare perto do marcador para falar com Davi.',
+  veh:'Vá ao estacionamento, aproxime-se do carro vermelho e use □ para entrar no veículo.',
+  drive:'Entre no carro vermelho e dirija pelas ruas até completar 650 metros. Evite bater e não saia do veículo antes de terminar.',
+  reachCar:'Entre em um carro e conduza até o marcador do galpão/ponto seguro. O objetivo só conta se você chegar dirigindo.',
+  missionKO:'Siga o marcador, encontre os membros da gangue rival e derrote todos. Aproxime-se e use △ para atacar; equipe uma arma se preferir lutar de longe.',
+  pickup:'Vá até o marcador da encomenda, desça do veículo e aperte △ quando estiver perto para recolher o pacote.',
+  buy:'Abra a loja indicada pelo marcador, escolha a pistola e confirme a compra. Depois confira o inventário.',
+  rob:'Equipe uma arma, vá até a entrada de um estabelecimento e segure □ por um instante. Fique perto até o roubo terminar.',
+  loot:'Depois do roubo, siga a seta amarela até o esconderijo indicado e entre no círculo para entregar o saque.',
+  work:'Procure o ponto de trabalho, aceite a entrega e leve o pacote até o destino indicado. Repita duas vezes.',
+  gang:'Abra Gangues, encontre um NPC na rua e use a interação para recrutá-lo.',
+  skin:'Abra Skins, compre/desbloqueie o personagem pedido e equipe-o antes de continuar.',
+  power:'Equipe o personagem solicitado e use o botão de poder indicado no controle para ativar a habilidade.',
+  vehAirport:'Vá ao aeroporto e entre no veículo solicitado.'
+ };
+ let detail=guide[k]||'Siga a seta amarela e o texto no topo da tela. Interaja com o local ou personagem indicado para concluir a tarefa.';
+ if(k==='veh'&&a==='h')detail='Vá ao aeroporto, aproxime-se do helicóptero e use △ para entrar.';
+ if(k==='veh'&&a==='p')detail='Vá ao aeroporto, aproxime-se do avião e use △ para entrar.';
+ if(k==='buy'&&a==='gun')detail='Siga o marcador até a loja de armas, entre apertando □ e compre a pistola no menu.';
+ if(k==='buy'&&a==='pet')detail='Entre no Pet Shop apertando □ e adote um animal no menu.';
+ return detail;
+}
+function questTalk(){M=1;const c=$('cg');show('cg');const m=MS[mi],done=mi>=MS.length;let h='<h2>📋 CENTRAL DE MISSÕES — Tio Zé</h2>';
  if(done)h+='<p>Você já concluiu toda a história! Obrigado por salvar a cidade. 🏆</p>';
- else if(missionOk)h+='<p><b>Missão em andamento:</b><br>'+esc(m[0])+(m[3]>1?' ('+(pr|0)+'/'+m[3]+')':'')+'</p><p>Recompensa: <b>$'+m[4]+'</b></p><p style="opacity:.8">Cumpra o objetivo e a recompensa cai na hora.</p>';
- else h+='<p>Fala, '+esc(myNick())+'! Tenho um trabalho pra você:</p><p><b>'+esc(m[0])+'</b></p><p>Recompensa: <b>$'+m[4]+'</b></p>';
+ else if(missionOk)h+='<p><b>MISSÃO '+(mi+1)+'/'+MS.length+' — EM ANDAMENTO</b><br>'+esc(m[0])+(m[3]>1?' ('+(pr|0)+'/'+m[3]+')':'')+'</p><p>'+esc(missionBrief(m))+'</p><p>Recompensa: <b>$'+m[4]+'</b></p><p style="opacity:.8">Siga o marcador amarelo. Seu progresso é salvo automaticamente.</p>';
+ else h+='<p>Fala, '+esc(myNick())+'! Aqui está seu próximo serviço:</p><p><b>MISSÃO '+(mi+1)+'/'+MS.length+' — '+esc(m[0])+'</b></p><p>'+esc(missionBrief(m))+'</p><p>Recompensa: <b>$'+m[4]+'</b></p>';
  c.innerHTML=h;const add=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;c.append(b)};
- if(!done&&!missionOk)add('✅ Aceitar missão',()=>{missionOk=true;persistGame();missionStart();closeQ();toast('📋 Missão aceita: '+m[0])});
+ if(!done&&!missionOk)add('✅ Aceitar missão',()=>{missionOk=true;persistGame();closeQ();missionStart();missionCutscene(mi)});
  if(!done&&missionOk){add('📍 Marcar objetivo no mapa',()=>{missionStart();closeQ();toast('📍 Objetivo marcado')});add('❌ Devolver missão',()=>{missionOk=false;pr=0;persistGame();missionStart();closeQ();toast('Missão devolvida ao Tio Zé')})}
  add('⬅ Sair',closeQ)}
 </script></body></html>
