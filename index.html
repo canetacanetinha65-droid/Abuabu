@@ -284,40 +284,21 @@
                 </h1>
                 <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest">Sistema de Combate AR Online</p>
             </div>
-
-            <!-- Tabs -->
-            <div class="grid grid-cols-2 gap-2 mb-5 bg-slate-900 p-1 rounded-xl">
-                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-bold bg-cyan-500 text-black transition">
-                    ENTRAR
-                </button>
-                <button id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-sm font-bold text-slate-300 transition">
-                    CRIAR CONTA
-                </button>
-            </div>
-
-            <!-- Form -->
+            <p class="text-sm text-center text-slate-300 mb-4">Digite seu nome para entrar. Sem senha e sem criar conta.</p>
             <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-cyan-300 uppercase mb-1">Nickname (Único)</label>
-                    <input type="text" id="auth-nickname" required minlength="3" maxlength="16" placeholder="Ex: GhostBR"
-                        class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-cyan-300 uppercase mb-1">Senha</label>
-                    <input type="password" id="auth-password" required minlength="4" placeholder="••••••••"
+                    <label class="block text-xs font-semibold text-cyan-300 uppercase mb-1">Seu nome</label>
+                    <input type="text" id="auth-nickname" required minlength="2" maxlength="16" autocomplete="nickname" placeholder="Ex: GhostBR"
                         class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-500">
                 </div>
                 <button type="submit" id="auth-submit-btn" class="w-full btn-cyber py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-cyber font-bold text-sm shadow-lg shadow-cyan-500/30">
-                    ACESSAR SISTEMA
+                    CONTINUAR
                 </button>
             </form>
-            <button type="button" onclick="startTrainingMode()" class="w-full btn-cyber mt-3 py-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 font-cyber font-bold text-xs">
-                <i class="fa-solid fa-bullseye mr-2"></i>JOGAR TREINO OFFLINE
-            </button>
             <p id="firebase-status" class="hidden text-[11px] text-center text-amber-300 mt-3" role="status"></p>
             <p class="text-[11px] text-center text-slate-500 mt-4">
                 <i class="fa-solid fa-shield-halved text-cyan-500 mr-1"></i>
-                Treino sem conta. Login e salas online precisam do Firebase.
+                Seu nome fica salvo neste aparelho. Partidas online precisam do Firebase.
             </p>
         </div>
     </div>
@@ -350,8 +331,8 @@
                     REDE<span class="text-rose-500 glow-red">CAMERA</span>
                 </h1>
                 <div class="inline-flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] text-emerald-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    SISTEMA ONLINE
+                    <span id="menu-online-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="menu-online-status">MODO TREINO LOCAL</span>
                 </div>
             </div>
 
@@ -368,7 +349,7 @@
             </button>
 
             <button onclick="logout()" class="w-full btn-cyber py-3 rounded-2xl bg-rose-950/50 border border-rose-500/40 text-rose-400 font-cyber font-semibold text-xs flex items-center justify-center gap-2 mt-2">
-                <i class="fa-solid fa-right-from-bracket"></i> SAIR DA CONTA
+                <i class="fa-solid fa-pen"></i> TROCAR NOME
             </button>
         </div>
 
@@ -716,8 +697,9 @@
                 if (typeof __firebase_config === 'undefined') {
                     console.warn("Firebase config not found.");
                     const status = document.getElementById('firebase-status');
-                    status.textContent = "Login e partidas online indisponíveis: Firebase não configurado. Use o treino offline.";
+                    status.textContent = "Partidas online indisponíveis: o Firebase ainda não está configurado. O treino local funciona.";
                     status.classList.remove('hidden');
+                    setOnlineStatus(false);
                     return;
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
@@ -733,11 +715,13 @@
                     firebaseUser = cred.user;
                 }
                 document.getElementById('firebase-status').classList.add('hidden');
+                setOnlineStatus(true);
             } catch (err) {
                 console.error("Firebase init error:", err);
                 const status = document.getElementById('firebase-status');
-                status.textContent = "Não foi possível conectar ao servidor online. Você ainda pode jogar o treino offline.";
+                status.textContent = "Não foi possível conectar às partidas online. O treino local continua disponível.";
                 status.classList.remove('hidden');
+                setOnlineStatus(false);
                 showToast("Servidor online indisponível. Use o treino offline.", "error");
             }
         }
@@ -822,58 +806,35 @@
             }
         };
 
-        window.handleAuthSubmit = async function(e) {
+        window.handleAuthSubmit = function(e) {
             e.preventDefault();
-            if (!db || !firebaseUser) {
-                showToast("Login online indisponível: falta configurar o Firebase. Use o treino offline.", "error");
-                return;
-            }
             const nickname = document.getElementById('auth-nickname').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const nickKey = nickname.toLowerCase();
-            const passHash = await hashPassword(password);
-
-            const accRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', nickKey);
-
+            let playerId;
             try {
-                const snap = await getDoc(accRef);
-                if (authMode === 'register') {
-                    if (snap.exists()) {
-                        showToast("Nickname já está em uso!", "error");
-                        return;
-                    }
-                    const newId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
-                    currentUser = {
-                        id: newId,
-                        nickname,
-                        passHash,
-                        score: 0,
-                        hits: 0,
-                        shots: 0,
-                        createdAt: Date.now()
-                    };
-                    await setDoc(accRef, currentUser);
-                    showToast("Conta criada com sucesso!", "success");
-                } else {
-                    if (!snap.exists()) {
-                        showToast("Conta não encontrada.", "error");
-                        return;
-                    }
-                    const data = snap.data();
-                    if (data.passHash !== passHash) {
-                        showToast("Senha incorreta!", "error");
-                        return;
-                    }
-                    currentUser = data;
-                    showToast(`Bem-vindo, ${currentUser.nickname}!`, "success");
+                playerId = localStorage.getItem('redecamera.playerId');
+                if (!playerId) {
+                    playerId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
+                    localStorage.setItem('redecamera.playerId', playerId);
                 }
-                updateMenuUI();
-                showScreen('screen-menu');
+                localStorage.setItem('redecamera.nickname', nickname);
             } catch (err) {
-                console.error(err);
-                showToast("Erro na autenticação.", "error");
+                playerId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
+                showToast("Não foi possível salvar o nome neste navegador.", "error");
             }
+            currentUser = { id: playerId, nickname, score: 0, hits: 0, shots: 0 };
+            updateMenuUI();
+            showScreen('screen-menu');
         };
+
+        function setOnlineStatus(isOnline) {
+            const label = document.getElementById('menu-online-status');
+            const dot = document.getElementById('menu-online-dot');
+            if (!label || !dot) return;
+            label.textContent = isOnline ? 'SISTEMA ONLINE' : 'MODO TREINO LOCAL';
+            dot.className = isOnline
+                ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                : 'w-2 h-2 rounded-full bg-amber-400';
+        }
 
         function updateMenuUI() {
             if (!currentUser) return;
@@ -885,6 +846,10 @@
 
         window.logout = function() {
             currentUser = null;
+            try {
+                localStorage.removeItem('redecamera.nickname');
+                localStorage.removeItem('redecamera.playerId');
+            } catch (err) {}
             document.getElementById('auth-form').reset();
             showScreen('screen-auth');
         };
@@ -893,6 +858,10 @@
         // 2. ROOM & LOBBY SYSTEM
         // ==========================================
         window.openRoomHub = function() {
+            if (!db || !firebaseUser) {
+                showToast("Partidas online precisam do Firebase. O treino local está disponível.", "error");
+                return;
+            }
             showScreen('screen-rooms');
         };
 
@@ -1478,6 +1447,22 @@
         // Init on load
         window.onload = () => {
             initFirebase();
+            let nickname = '';
+            let playerId = '';
+            try {
+                nickname = localStorage.getItem('redecamera.nickname') || '';
+                playerId = localStorage.getItem('redecamera.playerId') || '';
+                if (nickname && !playerId) {
+                    playerId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
+                    localStorage.setItem('redecamera.playerId', playerId);
+                }
+            } catch (err) {}
+            if (nickname) {
+                currentUser = { id: playerId || 'RC-LOCAL', nickname, score: 0, hits: 0, shots: 0 };
+                document.getElementById('auth-nickname').value = nickname;
+                updateMenuUI();
+                showScreen('screen-menu');
+            }
         };
     </script>
 </body>
