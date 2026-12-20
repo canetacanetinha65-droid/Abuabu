@@ -242,9 +242,13 @@
                     ACESSAR SISTEMA
                 </button>
             </form>
+            <button type="button" onclick="startTrainingMode()" class="w-full btn-cyber mt-3 py-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 font-cyber font-bold text-xs">
+                <i class="fa-solid fa-bullseye mr-2"></i>JOGAR TREINO OFFLINE
+            </button>
+            <p id="firebase-status" class="hidden text-[11px] text-center text-amber-300 mt-3" role="status"></p>
             <p class="text-[11px] text-center text-slate-500 mt-4">
                 <i class="fa-solid fa-shield-halved text-cyan-500 mr-1"></i>
-                Senhas protegidas com hash SHA-256 em nuvem.
+                Treino sem conta. Login e salas online precisam do Firebase.
             </p>
         </div>
     </div>
@@ -600,6 +604,9 @@
             try {
                 if (typeof __firebase_config === 'undefined') {
                     console.warn("Firebase config not found.");
+                    const status = document.getElementById('firebase-status');
+                    status.textContent = "Login e partidas online indisponíveis: Firebase não configurado. Use o treino offline.";
+                    status.classList.remove('hidden');
                     return;
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
@@ -614,9 +621,13 @@
                     const cred = await signInAnonymously(auth);
                     firebaseUser = cred.user;
                 }
+                document.getElementById('firebase-status').classList.add('hidden');
             } catch (err) {
                 console.error("Firebase init error:", err);
-                showToast("Erro ao conectar ao servidor.", "error");
+                const status = document.getElementById('firebase-status');
+                status.textContent = "Não foi possível conectar ao servidor online. Você ainda pode jogar o treino offline.";
+                status.classList.remove('hidden');
+                showToast("Servidor online indisponível. Use o treino offline.", "error");
             }
         }
 
@@ -703,7 +714,7 @@
         window.handleAuthSubmit = async function(e) {
             e.preventDefault();
             if (!db || !firebaseUser) {
-                showToast("Conectando ao servidor, aguarde...", "info");
+                showToast("Login online indisponível: falta configurar o Firebase. Use o treino offline.", "error");
                 return;
             }
             const nickname = document.getElementById('auth-nickname').value.trim();
