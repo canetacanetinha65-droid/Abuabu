@@ -12,7 +12,6 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="REDECAMERA - AR Multiplayer Combat">
     <meta name="twitter:description" content="Jogo de combate em realidade aumentada, com salas e modo treino.">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>REDECAMERA - AR Multiplayer Combat</title>
     <!-- Tailwind CSS -->
@@ -183,6 +182,76 @@
             border-color: #555;
             box-shadow: none;
             opacity: 0.5;
+        }
+
+        /* Light Wars AR: First-Person Weapon, AIM Zoom & Damage Shake */
+        #camera-video {
+            transition: transform 0.2s ease-out;
+        }
+        #camera-video.aiming {
+            transform: scale(1.45);
+        }
+        .lw-gun-wrap {
+            position: fixed;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 8;
+            pointer-events: none;
+            transition: transform 0.12s ease-out;
+        }
+        .lw-gun-wrap.aiming {
+            transform: translateX(-50%) translateY(-18px) scale(1.08);
+        }
+        .lw-gun-wrap.recoil {
+            transform: translateX(-50%) translateY(14px) rotate(-3deg);
+        }
+        #muzzle-flash {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,220,0.95) 0%, rgba(255,140,0,0.7) 40%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9;
+            transition: opacity 0.06s ease-out;
+        }
+        #muzzle-flash.active {
+            opacity: 1;
+        }
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-8px, 6px); }
+            40% { transform: translate(8px, -6px); }
+            60% { transform: translate(-6px, -4px); }
+            80% { transform: translate(6px, 4px); }
+        }
+        .shake-damage {
+            animation: screenShake 0.28s ease-in-out;
+        }
+        .lw-circle-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 9999px;
+            border: 2px solid rgba(255,255,255,0.85);
+            background: rgba(0,0,0,0.45);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            transition: all 0.15s ease;
+        }
+        .lw-circle-btn:active, .lw-circle-btn.active {
+            background: rgba(255,255,255,0.22);
+            transform: scale(0.92);
         }
 
         /* Custom Scrollbar */
@@ -414,7 +483,7 @@
     <!-- ========================================== -->
     <div id="screen-game" class="screen pointer-events-none">
         <!-- Central Reticle -->
-        <div class="reticle-container">
+        <div id="reticle-box" class="reticle-container">
             <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
                 <circle cx="50" cy="50" r="36" stroke="#00f3ff" stroke-width="2" stroke-dasharray="16 8" opacity="0.85"/>
                 <circle cx="50" cy="50" r="4" fill="#ff003c"/>
@@ -423,6 +492,43 @@
                 <line x1="6" y1="50" x2="24" y2="50" stroke="#00f3ff" stroke-width="2.5"/>
                 <line x1="76" y1="50" x2="94" y2="50" stroke="#00f3ff" stroke-width="2.5"/>
             </svg>
+        </div>
+
+        <!-- Muzzle Flash & First-Person Tactical Pistol (Light Wars AR Style) -->
+        <div id="muzzle-flash"></div>
+        <div id="lw-gun" class="lw-gun-wrap">
+            <svg width="210" height="190" viewBox="0 0 210 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Gloves / Hands -->
+                <path d="M55 190 C55 140, 72 115, 92 108 L120 108 C142 116, 160 142, 162 190 Z" fill="#1e2228" stroke="#374151" stroke-width="2"/>
+                <path d="M68 150 C75 128, 88 122, 95 130 C98 145, 92 165, 80 172 Z" fill="#2d333b" stroke="#4b5563" stroke-width="1.5"/>
+                <path d="M142 150 C135 128, 122 122, 115 130 C112 145, 118 165, 130 172 Z" fill="#2d333b" stroke="#4b5563" stroke-width="1.5"/>
+                <!-- Pistol Slide (Top) -->
+                <rect x="86" y="46" width="38" height="68" rx="4" fill="#111827" stroke="#4b5563" stroke-width="2"/>
+                <!-- Orange/Copper Accent & Hammer -->
+                <rect x="115" y="76" width="12" height="22" rx="2" fill="#e59866"/>
+                <rect x="92" y="54" width="26" height="4" rx="1" fill="#00f3ff" opacity="0.6"/>
+                <!-- Rear Sights -->
+                <rect x="89" y="40" width="8" height="8" rx="1" fill="#374151"/>
+                <rect x="113" y="40" width="8" height="8" rx="1" fill="#374151"/>
+                <rect x="103" y="42" width="4" height="5" rx="1" fill="#00ff66"/>
+                <!-- Barrel Bore -->
+                <circle cx="105" cy="50" r="4" fill="#05070a"/>
+            </svg>
+        </div>
+
+        <!-- Light Wars AR: Vertical HP Bar (Left) -->
+        <div class="fixed left-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 z-10 pointer-events-none">
+            <span id="lw-hp-num" class="font-cyber text-xs font-bold text-white drop-shadow">400</span>
+            <div class="w-2.5 h-36 bg-black/55 border border-white/40 rounded-full overflow-hidden flex items-end">
+                <div id="lw-hp-fill" class="w-full bg-white transition-all duration-200 rounded-full" style="height: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Light Wars AR: Vertical Ammo Bar (Right) -->
+        <div class="fixed right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 z-10 pointer-events-auto" onclick="reloadWeapon()">
+            <span class="font-cyber text-xs font-bold text-white drop-shadow"><span id="lw-ammo-num">17</span><span class="text-[10px] text-slate-300">/17</span></span>
+            <div id="lw-ammo-ticks" class="flex flex-col gap-[2px] w-3"></div>
+            <span class="text-[8px] font-cyber text-slate-300 tracking-wider mt-0.5">REL</span>
         </div>
 
         <!-- TOP HUD -->
@@ -463,24 +569,26 @@
 
         <!-- BOTTOM CONTROLS -->
         <div class="mt-auto w-full p-4 flex items-end justify-between pointer-events-auto">
-            <!-- Medkit Button -->
-            <button id="btn-medkit" onclick="useMedkit()" class="flex flex-col items-center justify-center bg-black/75 backdrop-blur-md border-neon-green rounded-2xl px-4 py-3 active:scale-95 transition">
-                <div class="relative">
-                    <i class="fa-solid fa-kit-medical text-2xl text-emerald-400"></i>
-                    <span id="hud-medkits" class="absolute -top-2 -right-3 bg-emerald-500 text-black font-cyber font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">7</span>
-                </div>
-                <span class="text-[10px] font-bold text-emerald-300 mt-1">KIT +50 HP</span>
-            </button>
+            <!-- Left: AIM & Medkit -->
+            <div class="flex items-end gap-3">
+                <button id="btn-aim" onclick="toggleAim()" class="lw-circle-btn">AIM</button>
+                <button id="btn-medkit" onclick="useMedkit()" class="flex flex-col items-center justify-center bg-black/70 backdrop-blur-md border-neon-green rounded-2xl px-3 py-2 active:scale-95 transition">
+                    <div class="relative">
+                        <i class="fa-solid fa-kit-medical text-xl text-emerald-400"></i>
+                        <span id="hud-medkits" class="absolute -top-2 -right-3 bg-emerald-500 text-black font-cyber font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">7</span>
+                    </div>
+                    <span class="text-[9px] font-bold text-emerald-300 mt-0.5">KIT</span>
+                </button>
+            </div>
 
             <!-- Training Reset Button (only in training) -->
             <button id="btn-training-reset" onclick="resetTraining()" class="hidden px-3 py-2 rounded-xl bg-black/75 border border-amber-400/60 text-amber-300 text-xs font-cyber font-bold">
                 <i class="fa-solid fa-rotate-right mr-1"></i>REINICIAR
             </button>
 
-            <!-- Fire Button -->
+            <!-- Right: Fire Button (Light Wars AR Circle) -->
             <button id="btn-fire" onclick="fireWeapon()" class="btn-fire flex flex-col items-center justify-center text-white font-cyber font-black">
-                <i class="fa-solid fa-crosshairs text-2xl"></i>
-                <span class="text-[10px] mt-0.5 tracking-wider">ATIRAR</span>
+                <span class="text-xs tracking-widest">FIRE</span>
             </button>
         </div>
     </div>
@@ -589,6 +697,9 @@
         let myScore = 0;
         let myHits = 0;
         let myShots = 0;
+        const MAX_AMMO = 17;
+        let myAmmo = MAX_AMMO;
+        let isAiming = false;
         let timerInterval = null;
         let elapsedSeconds = 0;
         let gpsWatchId = null;
@@ -902,7 +1013,11 @@
                 if (me) {
                     if (matchActive && me.hp < myHP) {
                         triggerFlash('flash-damage');
-                        if (document.getElementById('opt-vibrate').checked && navigator.vibrate) navigator.vibrate(120);
+                        const gScreen = document.getElementById('screen-game');
+                        gScreen.classList.remove('shake-damage');
+                        void gScreen.offsetWidth;
+                        gScreen.classList.add('shake-damage');
+                        if (document.getElementById('opt-vibrate').checked && navigator.vibrate) navigator.vibrate(180);
                     }
                     myTeam = me.team;
                     myHP = me.hp;
@@ -1129,6 +1244,8 @@
             myScore = 0;
             myHits = 0;
             myShots = 0;
+            myAmmo = MAX_AMMO;
+            isAiming = false;
             elapsedSeconds = 0;
 
             document.getElementById('btn-training-reset').classList.remove('hidden');
@@ -1149,6 +1266,7 @@
             myScore = 0;
             myHits = 0;
             myShots = 0;
+            myAmmo = MAX_AMMO;
             elapsedSeconds = 0;
             spawnTargets();
             updateHUD();
@@ -1187,6 +1305,20 @@
             document.getElementById('hud-team-badge').className = isFFA ? 'text-amber-400' : (myTeam === 'blue' ? 'text-cyan-400' : 'text-rose-400');
             document.getElementById('hud-hp-text').textContent = `${myHP} / ${MAX_HP}`;
             document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (myHP / MAX_HP) * 100)}%`;
+
+            // Light Wars AR vertical HP & Ammo bars
+            document.getElementById('lw-hp-num').textContent = myHP;
+            document.getElementById('lw-hp-fill').style.height = `${Math.max(0, (myHP / MAX_HP) * 100)}%`;
+            document.getElementById('lw-ammo-num').textContent = myAmmo;
+            const ticksEl = document.getElementById('lw-ammo-ticks');
+            if (ticksEl) {
+                let html = '';
+                for (let i = MAX_AMMO; i >= 1; i--) {
+                    html += `<div class="h-1 w-full rounded-[1px] ${i <= myAmmo ? 'bg-white' : 'bg-white/20'}"></div>`;
+                }
+                ticksEl.innerHTML = html;
+            }
+
             document.getElementById('hud-medkits').textContent = myMedkits;
             document.getElementById('hud-score').textContent = myScore;
             document.getElementById('hud-hits').textContent = myHits;
@@ -1197,8 +1329,38 @@
             document.getElementById('eliminated-banner').classList.toggle('hidden', !isDead);
         }
 
+        window.toggleAim = function() {
+            isAiming = !isAiming;
+            document.getElementById('camera-video').classList.toggle('aiming', isAiming);
+            document.getElementById('lw-gun').classList.toggle('aiming', isAiming);
+            document.getElementById('btn-aim').classList.toggle('active', isAiming);
+        };
+
+        window.reloadWeapon = function() {
+            if (!matchActive || myHP <= 0) return;
+            myAmmo = MAX_AMMO;
+            playSound('heal');
+            showToast("Arma recarregada (17/17)!", "info");
+            updateHUD();
+        };
+
         window.fireWeapon = async function() {
             if (!matchActive || myHP <= 0) return;
+            if (myAmmo <= 0) {
+                showToast("Sem munição! Toque em REL para recarregar.", "error");
+                return;
+            }
+            myAmmo--;
+            // Recoil & Muzzle Flash
+            const gun = document.getElementById('lw-gun');
+            const flash = document.getElementById('muzzle-flash');
+            gun.classList.add('recoil');
+            flash.classList.add('active');
+            setTimeout(() => {
+                gun.classList.remove('recoil');
+                flash.classList.remove('active');
+            }, 90);
+
             playSound('shoot');
             triggerFlash('flash-shot');
             if (document.getElementById('opt-vibrate').checked && navigator.vibrate) navigator.vibrate(40);
