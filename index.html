@@ -1,1469 +1,521 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="description" content="REDECAMERA — jogo de combate em realidade aumentada com salas online e modo treino.">
-    <meta name="theme-color" content="#05070a">
-    <meta name="robots" content="index,follow">
-    <link rel="canonical" href="https://abuabu-honta7yd.manus.space/">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="REDECAMERA - AR Multiplayer Combat">
-    <meta property="og:description" content="Jogo de combate em realidade aumentada, com salas e modo treino.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="REDECAMERA - AR Multiplayer Combat">
-    <meta name="twitter:description" content="Jogo de combate em realidade aumentada, com salas e modo treino.">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>REDECAMERA - AR Multiplayer Combat</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Orbitron & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-    <!-- Tone.js for Synthesized Sound Effects -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-
-    <style>
-        :root {
-            --neon-blue: #00f3ff;
-            --neon-red: #ff003c;
-            --neon-green: #00ff66;
-            --bg-dark: #05070a;
-            --panel-bg: rgba(10, 15, 25, 0.88);
-        }
-
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: #ffffff;
-            font-family: 'Inter', sans-serif;
-            overflow: hidden;
-            margin: 0;
-            padding: 0;
-            height: 100vh;
-            width: 100vw;
-        }
-
-        .font-cyber {
-            font-family: 'Orbitron', sans-serif;
-        }
-
-        /* Neon Glows */
-        .glow-blue {
-            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px rgba(0, 243, 255, 0.5);
-        }
-        .glow-red {
-            text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 60, 0.5);
-        }
-        .border-neon-blue {
-            border: 1px solid var(--neon-blue);
-            box-shadow: 0 0 12px rgba(0, 243, 255, 0.35), inset 0 0 8px rgba(0, 243, 255, 0.15);
-        }
-        .border-neon-red {
-            border: 1px solid var(--neon-red);
-            box-shadow: 0 0 12px rgba(255, 0, 60, 0.35), inset 0 0 8px rgba(255, 0, 60, 0.15);
-        }
-        .border-neon-green {
-            border: 1px solid var(--neon-green);
-            box-shadow: 0 0 12px rgba(0, 255, 102, 0.35), inset 0 0 8px rgba(0, 255, 102, 0.15);
-        }
-
-        .btn-cyber {
-            position: relative;
-            overflow: hidden;
-            transition: all 0.2s ease;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
-        .btn-cyber:active {
-            transform: scale(0.95);
-        }
-
-        /* Cyber Background Grid */
-        .cyber-grid {
-            background-image: 
-                linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
-            background-size: 32px 32px;
-        }
-
-        /* Fullscreen Camera Feed */
-        #camera-video {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            object-fit: cover;
-            z-index: 1;
-            background: #000;
-        }
-
-        #ar-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        /* Screen Overlay Containers */
-        .screen {
-            position: fixed;
-            inset: 0;
-            z-index: 20;
-            display: none;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-        .screen.active {
-            display: flex;
-        }
-
-        /* Damage & Heal Screen Flashes */
-        #flash-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 15;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.15s ease-out;
-        }
-        .flash-damage {
-            background: radial-gradient(circle, transparent 30%, rgba(255, 0, 60, 0.75) 100%);
-            opacity: 1 !important;
-        }
-        .flash-heal {
-            background: radial-gradient(circle, transparent 30%, rgba(0, 255, 102, 0.65) 100%);
-            opacity: 1 !important;
-        }
-        .flash-shot {
-            background: radial-gradient(circle, rgba(0, 243, 255, 0.25) 0%, transparent 70%);
-            opacity: 1 !important;
-        }
-
-        /* Reticle Animation */
-        @keyframes pulseReticle {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); }
-            50% { transform: translate(-50%, -50%) scale(1.08); }
-        }
-        .reticle-container {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 10;
-            pointer-events: none;
-            animation: pulseReticle 2.5s infinite ease-in-out;
-        }
-
-        /* Fire Button Pulse */
-        .btn-fire {
-            width: 86px;
-            height: 86px;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(255, 0, 60, 0.9) 0%, rgba(150, 0, 35, 0.95) 100%);
-            border: 3px solid #ff4d79;
-            box-shadow: 0 0 25px rgba(255, 0, 60, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.3);
-        }
-        .btn-fire:active {
-            transform: scale(0.9);
-            box-shadow: 0 0 40px rgba(255, 0, 60, 1);
-        }
-        .btn-fire:disabled {
-            background: #2a2a2a;
-            border-color: #555;
-            box-shadow: none;
-            opacity: 0.5;
-        }
-
-        /* Light Wars AR: First-Person Weapon, AIM Zoom & Damage Shake */
-        #camera-video {
-            transition: transform 0.2s ease-out;
-        }
-        #camera-video.aiming {
-            transform: scale(1.45);
-        }
-        .lw-gun-wrap {
-            position: fixed;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 8;
-            pointer-events: none;
-            transition: transform 0.12s ease-out;
-        }
-        .lw-gun-wrap.aiming {
-            transform: translateX(-50%) translateY(-18px) scale(1.08);
-        }
-        .lw-gun-wrap.recoil {
-            transform: translateX(-50%) translateY(14px) rotate(-3deg);
-        }
-        #muzzle-flash {
-            position: fixed;
-            bottom: 120px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,220,0.95) 0%, rgba(255,140,0,0.7) 40%, transparent 70%);
-            opacity: 0;
-            pointer-events: none;
-            z-index: 9;
-            transition: opacity 0.06s ease-out;
-        }
-        #muzzle-flash.active {
-            opacity: 1;
-        }
-        @keyframes screenShake {
-            0%, 100% { transform: translate(0, 0); }
-            20% { transform: translate(-8px, 6px); }
-            40% { transform: translate(8px, -6px); }
-            60% { transform: translate(-6px, -4px); }
-            80% { transform: translate(6px, 4px); }
-        }
-        .shake-damage {
-            animation: screenShake 0.28s ease-in-out;
-        }
-        .lw-circle-btn {
-            width: 68px;
-            height: 68px;
-            border-radius: 9999px;
-            border: 2px solid rgba(255,255,255,0.85);
-            background: rgba(0,0,0,0.45);
-            color: #fff;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(4px);
-            transition: all 0.15s ease;
-        }
-        .lw-circle-btn:active, .lw-circle-btn.active {
-            background: rgba(255,255,255,0.22);
-            transform: scale(0.92);
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #05070a; }
-        ::-webkit-scrollbar-thumb { background: #00f3ff; border-radius: 2px; }
-    </style>
-</head>
-<body class="cyber-grid">
-
-    <!-- CAMERA & AR LAYER -->
-    <video id="camera-video" autoplay playsinline muted></video>
-    <canvas id="ar-canvas"></canvas>
-    <div id="flash-overlay"></div>
-
-    <!-- CUSTOM MESSAGE BOX (replaces alert/confirm) -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-sm pointer-events-none"></div>
-
-    <!-- ========================================== -->
-    <!-- 1. AUTH SCREEN (LOGIN / CRIAR CONTA)       -->
-    <!-- ========================================== -->
-    <div id="screen-auth" class="screen active items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-        <div class="w-full max-w-md bg-slate-950/90 border-neon-blue rounded-2xl p-6 shadow-2xl">
-            <div class="text-center mb-6">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-400/50 mb-3">
-                    <i class="fa-solid fa-crosshairs text-3xl text-cyan-400"></i>
-                </div>
-                <h1 class="font-cyber text-3xl font-black tracking-wider text-white glow-blue">
-                    REDE<span class="text-rose-500 glow-red">CAMERA</span>
-                </h1>
-                <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest">Sistema de Combate AR Online</p>
-            </div>
-            <p class="text-sm text-center text-slate-300 mb-4">Digite seu nome para entrar. Sem senha e sem criar conta.</p>
-            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-cyan-300 uppercase mb-1">Seu nome</label>
-                    <input type="text" id="auth-nickname" required minlength="2" maxlength="16" autocomplete="nickname" placeholder="Ex: GhostBR"
-                        class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-500">
-                </div>
-                <button type="submit" id="auth-submit-btn" class="w-full btn-cyber py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-cyber font-bold text-sm shadow-lg shadow-cyan-500/30">
-                    CONTINUAR
-                </button>
-            </form>
-            <p id="firebase-status" class="hidden text-[11px] text-center text-amber-300 mt-3" role="status"></p>
-            <p class="text-[11px] text-center text-slate-500 mt-4">
-                <i class="fa-solid fa-shield-halved text-cyan-500 mr-1"></i>
-                Seu nome fica salvo neste aparelho. Partidas online precisam do Firebase.
-            </p>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 2. MAIN MENU                               -->
-    <!-- ========================================== -->
-    <div id="screen-menu" class="screen items-center justify-between p-4 bg-black/90 backdrop-blur-sm">
-        <!-- Header Profile -->
-        <div class="w-full max-w-md flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-2xl p-3">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center">
-                    <i class="fa-solid fa-user-astronaut text-xl text-cyan-400"></i>
-                </div>
-                <div>
-                    <h2 id="menu-nickname" class="font-cyber font-bold text-sm text-white">Carregando...</h2>
-                    <p class="text-[10px] text-slate-400">ID: <span id="menu-userid" class="text-cyan-400 font-mono">---</span></p>
-                </div>
-            </div>
-            <div class="text-right">
-                <div class="text-xs font-bold text-cyan-300"><i class="fa-solid fa-trophy mr-1"></i><span id="menu-score">0</span> PTS</div>
-                <div class="text-[10px] text-slate-400"><span id="menu-hits">0</span> acertos</div>
-            </div>
-        </div>
-
-        <!-- Center Logo & Buttons -->
-        <div class="w-full max-w-md flex flex-col gap-3 my-auto">
-            <div class="text-center mb-4">
-                <h1 class="font-cyber text-4xl font-black tracking-wider text-white glow-blue">
-                    REDE<span class="text-rose-500 glow-red">CAMERA</span>
-                </h1>
-                <div class="inline-flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] text-emerald-400">
-                    <span id="menu-online-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="menu-online-status">MODO TREINO LOCAL</span>
-                </div>
-            </div>
-
-            <button onclick="openRoomHub()" class="w-full btn-cyber py-4 rounded-2xl bg-gradient-to-r from-cyan-600 to-blue-600 border-neon-blue font-cyber font-bold text-base flex items-center justify-center gap-3">
-                <i class="fa-solid fa-play"></i> JOGAR ONLINE
-            </button>
-
-            <button onclick="startTrainingMode()" class="w-full btn-cyber py-4 rounded-2xl bg-slate-900/90 border border-emerald-500/60 text-emerald-400 font-cyber font-bold text-base flex items-center justify-center gap-3">
-                <i class="fa-solid fa-bullseye"></i> MODO TREINO
-            </button>
-
-            <button onclick="showScreen('screen-settings')" class="w-full btn-cyber py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-slate-200 font-cyber font-semibold text-sm flex items-center justify-center gap-3">
-                <i class="fa-solid fa-gear"></i> CONFIGURAÇÕES
-            </button>
-
-            <button onclick="logout()" class="w-full btn-cyber py-3 rounded-2xl bg-rose-950/50 border border-rose-500/40 text-rose-400 font-cyber font-semibold text-xs flex items-center justify-center gap-2 mt-2">
-                <i class="fa-solid fa-pen"></i> TROCAR NOME
-            </button>
-        </div>
-
-        <div class="w-full max-w-md text-center text-[10px] text-slate-500">
-            400 HP • 7 Kits Médicos • Combate 2x2, 3x3 e 4x4
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 3. ROOM HUB (CRIAR / ENTRAR EM SALA)       -->
-    <!-- ========================================== -->
-    <div id="screen-rooms" class="screen items-center justify-center p-4 bg-black/90">
-        <div class="w-full max-w-md bg-slate-950 border-neon-blue rounded-2xl p-5 flex flex-col gap-4">
-            <div class="flex items-center justify-between">
-                <h2 class="font-cyber text-lg font-bold text-cyan-400"><i class="fa-solid fa-network-wired mr-2"></i>SALAS PRIVADAS</h2>
-                <button onclick="showScreen('screen-menu')" class="text-slate-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-
-            <!-- Create Room -->
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
-                <p class="text-xs font-bold text-slate-300 uppercase">Criar Nova Sala</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <button onclick="selectMode('1x1')" id="mode-1x1" class="mode-btn py-2 rounded-lg text-xs font-cyber font-bold border border-slate-700 bg-slate-800 text-slate-300">1x1</button>
-                    <button onclick="selectMode('2x2')" id="mode-2x2" class="mode-btn py-2 rounded-lg text-xs font-cyber font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-300">2x2</button>
-                    <button onclick="selectMode('3x3')" id="mode-3x3" class="mode-btn py-2 rounded-lg text-xs font-cyber font-bold border border-slate-700 bg-slate-800 text-slate-300">3x3</button>
-                    <button onclick="selectMode('4x4')" id="mode-4x4" class="mode-btn py-2 rounded-lg text-xs font-cyber font-bold border border-slate-700 bg-slate-800 text-slate-300">4x4</button>
-                    <button onclick="selectMode('ffa')" id="mode-ffa" class="mode-btn col-span-2 py-2 rounded-lg text-xs font-cyber font-bold border border-slate-700 bg-slate-800 text-slate-300">TODOS CONTRA TODOS</button>
-                </div>
-                <button onclick="createRoom()" class="w-full btn-cyber py-3 rounded-xl bg-cyan-500 text-black font-cyber font-bold text-sm">
-                    <i class="fa-solid fa-plus mr-1"></i> CRIAR SALA
-                </button>
-            </div>
-
-            <div class="flex items-center gap-3 text-slate-600 text-xs">
-                <div class="h-px bg-slate-800 flex-1"></div>
-                <span>OU</span>
-                <div class="h-px bg-slate-800 flex-1"></div>
-            </div>
-
-            <!-- Join Room -->
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
-                <p class="text-xs font-bold text-slate-300 uppercase">Entrar com Código (6 dígitos)</p>
-                <div class="flex gap-2">
-                    <input type="text" id="join-room-code" maxlength="6" inputmode="numeric" placeholder="000000"
-                        class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-center font-cyber text-lg tracking-widest text-white focus:border-cyan-400 focus:outline-none">
-                    <button onclick="joinRoom()" class="px-5 btn-cyber rounded-xl bg-rose-600 text-white font-cyber font-bold text-sm">
-                        ENTRAR
-                    </button>
-        <div class="w-full max-w-md text-center text-[10px] text-slate-500">
-            400 HP • 7 Kits Médicos • 1x1, 2x2, 3x3, 4x4 e Todos Contra Todos
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 4. LOBBY SCREEN (EQUIPES AZUL / VERMELHA)  -->
-    <!-- ========================================== -->
-    <div id="screen-lobby" class="screen p-4 bg-black/92">
-        <div class="w-full max-w-md mx-auto flex flex-col h-full justify-between gap-3">
-            <!-- Header -->
-            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex items-center justify-between">
-                <div>
-                    <p class="text-[10px] text-slate-400 uppercase">Código da Sala</p>
-                    <div class="flex items-center gap-2">
-                        <span id="lobby-code" class="font-cyber text-2xl font-black tracking-widest text-cyan-400">------</span>
-                        <button onclick="copyRoomCode()" class="px-2 py-1 rounded bg-slate-800 text-xs text-cyan-300 border border-cyan-500/40 active:scale-95">
-                            <i class="fa-regular fa-copy"></i> Copiar
-                        </button>
-                    </div>
-                </div>
-                <div class="text-right">
-                    <span id="lobby-mode" class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 text-xs font-cyber font-bold">2x2</span>
-                    <p id="lobby-slots" class="text-[11px] text-slate-400 mt-1">1/4 jogadores</p>
-                </div>
-            </div>
-
-            <!-- Teams Grid -->
-            <div class="grid grid-cols-2 gap-3 flex-1 overflow-y-auto my-1">
-                <!-- Blue Team -->
-                <div class="bg-blue-950/30 border-neon-blue rounded-2xl p-3 flex flex-col">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-cyber text-xs font-bold text-cyan-400">🔵 AZUL</span>
-                        <button onclick="switchTeam('blue')" class="text-[10px] px-2 py-1 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">Entrar</button>
-                    </div>
-                    <div id="lobby-blue-list" class="flex flex-col gap-2"></div>
-                </div>
-
-                <!-- Red Team -->
-                <div class="bg-rose-950/30 border-neon-red rounded-2xl p-3 flex flex-col">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-cyber text-xs font-bold text-rose-400">🔴 VERMELHA</span>
-                        <button onclick="switchTeam('red')" class="text-[10px] px-2 py-1 rounded bg-rose-500/20 border border-rose-400/50 text-rose-200">Entrar</button>
-                    </div>
-                    <div id="lobby-red-list" class="flex flex-col gap-2"></div>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="flex flex-col gap-2">
-                <button id="btn-start-match" onclick="hostStartMatch()" class="hidden w-full btn-cyber py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-black font-cyber font-black text-base">
-                    <i class="fa-solid fa-play mr-2"></i> INICIAR PARTIDA
-                </button>
-                <p id="lobby-waiting-text" class="text-center text-xs text-slate-400 py-1">Aguardando o criador iniciar a partida...</p>
-                <button onclick="leaveRoom()" class="w-full btn-cyber py-3 rounded-xl bg-slate-900 border border-rose-500/50 text-rose-400 font-cyber font-bold text-xs">
-                    SAIR DA SALA
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 5. ACTIVE AR COMBAT HUD (MULTI & TRAINING) -->
-    <!-- ========================================== -->
-    <div id="screen-game" class="screen pointer-events-none">
-        <!-- Central Reticle -->
-        <div id="reticle-box" class="reticle-container">
-            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
-                <circle cx="50" cy="50" r="36" stroke="#00f3ff" stroke-width="2" stroke-dasharray="16 8" opacity="0.85"/>
-                <circle cx="50" cy="50" r="4" fill="#ff003c"/>
-                <line x1="50" y1="6" x2="50" y2="24" stroke="#00f3ff" stroke-width="2.5"/>
-                <line x1="50" y1="76" x2="50" y2="94" stroke="#00f3ff" stroke-width="2.5"/>
-                <line x1="6" y1="50" x2="24" y2="50" stroke="#00f3ff" stroke-width="2.5"/>
-                <line x1="76" y1="50" x2="94" y2="50" stroke="#00f3ff" stroke-width="2.5"/>
-            </svg>
-        </div>
-
-        <!-- Muzzle Flash & First-Person Tactical Pistol (Light Wars AR Style) -->
-        <div id="muzzle-flash"></div>
-        <div id="lw-gun" class="lw-gun-wrap">
-            <svg width="210" height="190" viewBox="0 0 210 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Gloves / Hands -->
-                <path d="M55 190 C55 140, 72 115, 92 108 L120 108 C142 116, 160 142, 162 190 Z" fill="#1e2228" stroke="#374151" stroke-width="2"/>
-                <path d="M68 150 C75 128, 88 122, 95 130 C98 145, 92 165, 80 172 Z" fill="#2d333b" stroke="#4b5563" stroke-width="1.5"/>
-                <path d="M142 150 C135 128, 122 122, 115 130 C112 145, 118 165, 130 172 Z" fill="#2d333b" stroke="#4b5563" stroke-width="1.5"/>
-                <!-- Pistol Slide (Top) -->
-                <rect x="86" y="46" width="38" height="68" rx="4" fill="#111827" stroke="#4b5563" stroke-width="2"/>
-                <!-- Orange/Copper Accent & Hammer -->
-                <rect x="115" y="76" width="12" height="22" rx="2" fill="#e59866"/>
-                <rect x="92" y="54" width="26" height="4" rx="1" fill="#00f3ff" opacity="0.6"/>
-                <!-- Rear Sights -->
-                <rect x="89" y="40" width="8" height="8" rx="1" fill="#374151"/>
-                <rect x="113" y="40" width="8" height="8" rx="1" fill="#374151"/>
-                <rect x="103" y="42" width="4" height="5" rx="1" fill="#00ff66"/>
-                <!-- Barrel Bore -->
-                <circle cx="105" cy="50" r="4" fill="#05070a"/>
-            </svg>
-        </div>
-
-        <!-- Light Wars AR: Vertical HP Bar (Left) -->
-        <div class="fixed left-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 z-10 pointer-events-none">
-            <span id="lw-hp-num" class="font-cyber text-xs font-bold text-white drop-shadow">400</span>
-            <div class="w-2.5 h-36 bg-black/55 border border-white/40 rounded-full overflow-hidden flex items-end">
-                <div id="lw-hp-fill" class="w-full bg-white transition-all duration-200 rounded-full" style="height: 100%;"></div>
-            </div>
-        </div>
-
-        <!-- Light Wars AR: Vertical Ammo Bar (Right) -->
-        <div class="fixed right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 z-10 pointer-events-auto" onclick="reloadWeapon()">
-            <span class="font-cyber text-xs font-bold text-white drop-shadow"><span id="lw-ammo-num">17</span><span class="text-[10px] text-slate-300">/17</span></span>
-            <div id="lw-ammo-ticks" class="flex flex-col gap-[2px] w-3"></div>
-            <span class="text-[8px] font-cyber text-slate-300 tracking-wider mt-0.5">REL</span>
-        </div>
-
-        <!-- TOP HUD -->
-        <div class="w-full p-3 flex items-start justify-between gap-2 pointer-events-auto">
-            <!-- Left: HP & Team -->
-            <div class="bg-black/70 backdrop-blur-md border border-slate-700 rounded-xl p-2.5 w-44">
-                <div class="flex items-center justify-between text-[10px] font-bold mb-1">
-                    <span id="hud-team-badge" class="text-cyan-400">🔵 AZUL</span>
-                    <span id="hud-hp-text" class="text-white font-cyber">400 / 400</span>
-                </div>
-                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                    <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-300" style="width: 100%;"></div>
-                </div>
-                <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-300">
-                    <span><i class="fa-solid fa-location-dot text-amber-400 mr-1"></i><span id="hud-gps">GPS: --</span></span>
-                    <span id="hud-timer" class="font-cyber text-cyan-300">00:00</span>
-                </div>
-            </div>
-
-            <!-- Right: Score & Exit -->
-            <div class="flex items-center gap-2">
-                <div class="bg-black/70 backdrop-blur-md border border-slate-700 rounded-xl px-3 py-2 text-right">
-                    <div class="font-cyber text-sm font-bold text-white"><span id="hud-score">0</span> <span class="text-[10px] text-cyan-400">PTS</span></div>
-                    <div class="text-[10px] text-slate-300"><span id="hud-hits" class="text-emerald-400">0</span>/<span id="hud-shots">0</span> tiros</div>
-                </div>
-                <button onclick="exitGame()" class="w-10 h-10 rounded-xl bg-black/75 border border-rose-500/60 text-rose-400 flex items-center justify-center active:scale-90">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Eliminated Banner -->
-        <div id="eliminated-banner" class="hidden fixed inset-x-4 top-1/3 bg-rose-950/90 border-neon-red rounded-2xl p-4 text-center backdrop-blur-md">
-            <i class="fa-solid fa-skull-crossbones text-4xl text-rose-500 mb-2"></i>
-            <h3 class="font-cyber text-xl font-black text-white">ELIMINADO</h3>
-            <p class="text-xs text-rose-200 mt-1">Aguarde o fim da partida ou use um Kit se permitido.</p>
-        </div>
-
-        <!-- BOTTOM CONTROLS -->
-        <div class="mt-auto w-full p-4 flex items-end justify-between pointer-events-auto">
-            <!-- Left: AIM & Medkit -->
-            <div class="flex items-end gap-3">
-                <button id="btn-aim" onclick="toggleAim()" class="lw-circle-btn">AIM</button>
-                <button id="btn-medkit" onclick="useMedkit()" class="flex flex-col items-center justify-center bg-black/70 backdrop-blur-md border-neon-green rounded-2xl px-3 py-2 active:scale-95 transition">
-                    <div class="relative">
-                        <i class="fa-solid fa-kit-medical text-xl text-emerald-400"></i>
-                        <span id="hud-medkits" class="absolute -top-2 -right-3 bg-emerald-500 text-black font-cyber font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">7</span>
-                    </div>
-                    <span class="text-[9px] font-bold text-emerald-300 mt-0.5">KIT</span>
-                </button>
-            </div>
-
-            <!-- Training Reset Button (only in training) -->
-            <button id="btn-training-reset" onclick="resetTraining()" class="hidden px-3 py-2 rounded-xl bg-black/75 border border-amber-400/60 text-amber-300 text-xs font-cyber font-bold">
-                <i class="fa-solid fa-rotate-right mr-1"></i>REINICIAR
-            </button>
-
-            <!-- Right: Fire Button (Light Wars AR Circle) -->
-            <button id="btn-fire" onclick="fireWeapon()" class="btn-fire flex flex-col items-center justify-center text-white font-cyber font-black">
-                <span class="text-xs tracking-widest">FIRE</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 6. SETTINGS SCREEN                         -->
-    <!-- ========================================== -->
-    <div id="screen-settings" class="screen items-center justify-center p-4 bg-black/92">
-        <div class="w-full max-w-md bg-slate-950 border border-slate-700 rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="font-cyber text-lg font-bold text-white"><i class="fa-solid fa-gear text-cyan-400 mr-2"></i>CONFIGURAÇÕES</h2>
-                <button onclick="showScreen('screen-menu')" class="text-slate-400 p-2"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <div class="space-y-3 text-sm">
-                <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl">
-                    <span><i class="fa-solid fa-volume-high text-cyan-400 mr-2"></i>Efeitos Sonoros</span>
-                    <input type="checkbox" id="opt-sound" checked class="w-5 h-5 accent-cyan-400">
-                </div>
-                <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl">
-                    <span><i class="fa-solid fa-mobile-screen-button text-cyan-400 mr-2"></i>Vibração ao Atirar</span>
-                    <input type="checkbox" id="opt-vibrate" checked class="w-5 h-5 accent-cyan-400">
-                </div>
-                <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl">
-                    <span><i class="fa-solid fa-location-crosshairs text-cyan-400 mr-2"></i>Rastreamento GPS</span>
-                    <input type="checkbox" id="opt-gps" checked class="w-5 h-5 accent-cyan-400">
-                </div>
-            </div>
-            <button onclick="requestPermissions()" class="w-full btn-cyber py-3 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-cyber text-xs font-bold">
-                TESTAR PERMISSÕES (CÂMERA + GPS)
-            </button>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 7. RESULTS SCREEN                          -->
-    <!-- ========================================== -->
-    <div id="screen-results" class="screen items-center justify-center p-4 bg-black/95">
-        <div class="w-full max-w-md bg-slate-950 border-neon-blue rounded-2xl p-6 text-center space-y-4">
-            <i class="fa-solid fa-trophy text-5xl text-amber-400"></i>
-            <div>
-                <p class="text-xs text-slate-400 uppercase tracking-widest">Fim da Partida</p>
-                <h2 id="res-winner" class="font-cyber text-2xl font-black text-cyan-400 mt-1">VITÓRIA</h2>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 bg-slate-900 rounded-xl p-3">
-                <div>
-                    <div id="res-score" class="font-cyber text-lg font-bold text-white">0</div>
-                    <div class="text-[10px] text-slate-400">Pontos</div>
-                </div>
-                <div>
-                    <div id="res-hits" class="font-cyber text-lg font-bold text-emerald-400">0</div>
-                    <div class="text-[10px] text-slate-400">Acertos</div>
-                </div>
-                <div>
-                    <div id="res-shots" class="font-cyber text-lg font-bold text-cyan-400">0</div>
-                    <div class="text-[10px] text-slate-400">Disparos</div>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-2 pt-2">
-                <button onclick="playAgain()" class="w-full btn-cyber py-3.5 rounded-xl bg-cyan-500 text-black font-cyber font-bold text-sm">
-                    JOGAR NOVAMENTE
-                </button>
-                <button onclick="showScreen('screen-menu')" class="w-full btn-cyber py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-cyber font-bold text-xs">
-                    VOLTAR AO MENU
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- FIREBASE & GAME ENGINE                     -->
-    <!-- ========================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { 
-            getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, 
-            collection, getDocs, onSnapshot 
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Environment Config
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'redecamera-default';
-        let db = null;
-        let auth = null;
-        let firebaseUser = null;
-
-        // Global State
-        const MAX_HP = 400;
-        const START_MEDKITS = 7;
-        const MEDKIT_HEAL = 50;
-        const SHOT_DAMAGE = 50;
-
-        let authMode = 'login';
-        let currentUser = null; // { id, nickname, score, hits, shots }
-        let selectedMode = '2x2';
-        let currentRoomCode = null;
-        let currentRoomData = null;
-        let roomUnsubscribe = null;
-
-        let isTraining = false;
-        let matchActive = false;
-        let myTeam = 'blue';
-        let myHP = MAX_HP;
-        let myMedkits = START_MEDKITS;
-        let myScore = 0;
-        let myHits = 0;
-        let myShots = 0;
-        const MAX_AMMO = 17;
-        let myAmmo = MAX_AMMO;
-        let isAiming = false;
-        let timerInterval = null;
-        let elapsedSeconds = 0;
-        let gpsWatchId = null;
-        let cameraStream = null;
-
-        // AR Canvas Targets
-        let targets = [];
-        let canvas, ctx;
-        let animationFrameId = null;
-
-        // Initialize Firebase with strict auth-first rule
-        async function initFirebase() {
-            try {
-                if (typeof __firebase_config === 'undefined') {
-                    console.warn("Firebase config not found.");
-                    const status = document.getElementById('firebase-status');
-                    status.textContent = "Partidas online indisponíveis: o Firebase ainda não está configurado. O treino local funciona.";
-                    status.classList.remove('hidden');
-                    setOnlineStatus(false);
-                    return;
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    firebaseUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    firebaseUser = cred.user;
-                }
-                document.getElementById('firebase-status').classList.add('hidden');
-                setOnlineStatus(true);
-            } catch (err) {
-                console.error("Firebase init error:", err);
-                const status = document.getElementById('firebase-status');
-                status.textContent = "Não foi possível conectar às partidas online. O treino local continua disponível.";
-                status.classList.remove('hidden');
-                setOnlineStatus(false);
-                showToast("Servidor online indisponível. Use o treino offline.", "error");
-            }
-        }
-
-        // Utility: Hash Password (SHA-256)
-        async function hashPassword(str) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(str + "_redecamera_salt");
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        // Utility: Toast Notification
-        window.showToast = function(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const colors = {
-                info: 'border-cyan-400 text-cyan-200 bg-slate-950/95',
-                success: 'border-emerald-400 text-emerald-200 bg-emerald-950/95',
-                error: 'border-rose-500 text-rose-200 bg-rose-950/95'
-            };
-            el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold text-center shadow-xl ${colors[type] || colors.info}`;
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => el.remove(), 3200);
-        };
-
-        // Screen Switcher
-        window.showScreen = function(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        };
-
-        // Sound Effects (Tone.js)
-        let laserSynth, healSynth, hitSynth;
-        function initSounds() {
-            if (!document.getElementById('opt-sound').checked) return;
-            try {
-                if (!laserSynth) {
-                    laserSynth = new Tone.MembraneSynth().toDestination();
-                    healSynth = new Tone.Synth({ oscillator: { type: 'sine' } }).toDestination();
-                    hitSynth = new Tone.NoiseSynth({ envelope: { decay: 0.1 } }).toDestination();
-                }
-                if (Tone.context.state !== 'running') Tone.start();
-            } catch (e) {}
-        }
-
-        function playSound(type) {
-            if (!document.getElementById('opt-sound').checked) return;
-            initSounds();
-            try {
-                if (type === 'shoot') laserSynth?.triggerAttackRelease('C2', '16n');
-                if (type === 'hit') hitSynth?.triggerAttackRelease('16n');
-                if (type === 'heal') healSynth?.triggerAttackRelease('G5', '8n');
-            } catch (e) {}
-        }
-
-        // Flash Overlay
-        function triggerFlash(cls) {
-            const f = document.getElementById('flash-overlay');
-            f.className = cls;
-            setTimeout(() => { f.className = ''; }, 160);
-        }
-
-        // ==========================================
-        // 1. AUTH SYSTEM
-        // ==========================================
-        window.switchAuthTab = function(mode) {
-            authMode = mode;
-            const tLogin = document.getElementById('tab-login');
-            const tReg = document.getElementById('tab-register');
-            const btn = document.getElementById('auth-submit-btn');
-
-            if (mode === 'login') {
-                tLogin.className = 'py-2 rounded-lg text-sm font-bold bg-cyan-500 text-black transition';
-                tReg.className = 'py-2 rounded-lg text-sm font-bold text-slate-300 transition';
-                btn.textContent = 'ACESSAR SISTEMA';
-            } else {
-                tReg.className = 'py-2 rounded-lg text-sm font-bold bg-cyan-500 text-black transition';
-                tLogin.className = 'py-2 rounded-lg text-sm font-bold text-slate-300 transition';
-                btn.textContent = 'CRIAR CONTA';
-            }
-        };
-
-        window.handleAuthSubmit = function(e) {
-            e.preventDefault();
-            const nickname = document.getElementById('auth-nickname').value.trim();
-            let playerId;
-            try {
-                playerId = localStorage.getItem('redecamera.playerId');
-                if (!playerId) {
-                    playerId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
-                    localStorage.setItem('redecamera.playerId', playerId);
-                }
-                localStorage.setItem('redecamera.nickname', nickname);
-            } catch (err) {
-                playerId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
-                showToast("Não foi possível salvar o nome neste navegador.", "error");
-            }
-            currentUser = { id: playerId, nickname, score: 0, hits: 0, shots: 0 };
-            updateMenuUI();
-            showScreen('screen-menu');
-        };
-
-        function setOnlineStatus(isOnline) {
-            const label = document.getElementById('menu-online-status');
-            const dot = document.getElementById('menu-online-dot');
-            if (!label || !dot) return;
-            label.textContent = isOnline ? 'SISTEMA ONLINE' : 'MODO TREINO LOCAL';
-            dot.className = isOnline
-                ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
-                : 'w-2 h-2 rounded-full bg-amber-400';
-        }
-
-        function updateMenuUI() {
-            if (!currentUser) return;
-            document.getElementById('menu-nickname').textContent = currentUser.nickname;
-            document.getElementById('menu-userid').textContent = currentUser.id;
-            document.getElementById('menu-score').textContent = currentUser.score || 0;
-            document.getElementById('menu-hits').textContent = currentUser.hits || 0;
-        }
-
-        window.logout = function() {
-            currentUser = null;
-            try {
-                localStorage.removeItem('redecamera.nickname');
-                localStorage.removeItem('redecamera.playerId');
-            } catch (err) {}
-            document.getElementById('auth-form').reset();
-            showScreen('screen-auth');
-        };
-
-        // ==========================================
-        // 2. ROOM & LOBBY SYSTEM
-        // ==========================================
-        window.openRoomHub = function() {
-            if (!db || !firebaseUser) {
-                showToast("Partidas online precisam do Firebase. O treino local está disponível.", "error");
-                return;
-            }
-            showScreen('screen-rooms');
-        };
-
-        window.selectMode = function(mode) {
-            selectedMode = mode;
-            document.querySelectorAll('.mode-btn').forEach(b => {
-                b.className = 'mode-btn py-2 rounded-lg text-xs font-cyber font-bold border border-slate-700 bg-slate-800 text-slate-300';
-            });
-            document.getElementById(`mode-${mode}`).className = 'mode-btn py-2 rounded-lg text-xs font-cyber font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-300';
-        };
-
-        function getMaxPlayers(mode) {
-            if (mode === '1x1') return 2;
-            if (mode === '3x3') return 6;
-            if (mode === '4x4') return 8;
-            if (mode === 'ffa') return 8;
-            return 4;
-        }
-
-        window.createRoom = async function() {
-            if (!db || !currentUser || !firebaseUser) return;
-            const code = String(Math.floor(100000 + Math.random() * 900000));
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-
-            const roomObj = {
-                code,
-                mode: selectedMode,
-                maxPlayers: getMaxPlayers(selectedMode),
-                hostId: currentUser.id,
-                status: 'lobby',
-                players: {
-                    [currentUser.id]: {
-                        id: currentUser.id,
-                        nickname: currentUser.nickname,
-                        team: 'blue',
-                        hp: MAX_HP,
-                        medkits: START_MEDKITS,
-                        score: 0,
-                        hits: 0,
-                        shots: 0
-                    }
-                },
-                createdAt: Date.now()
-            };
-
-            try {
-                await setDoc(roomRef, roomObj);
-                subscribeToRoom(code);
-                showScreen('screen-lobby');
-                showToast(`Sala ${code} criada!`, "success");
-            } catch (e) {
-                console.error(e);
-                showToast("Erro ao criar sala.", "error");
-            }
-        };
-
-        window.joinRoom = async function() {
-            if (!db || !currentUser || !firebaseUser) return;
-            const code = document.getElementById('join-room-code').value.trim();
-            if (code.length !== 6) {
-                showToast("Digite um código de 6 números.", "error");
-                return;
-            }
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-            try {
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) {
-                    showToast("Sala não encontrada.", "error");
-                    return;
-                }
-                const data = snap.data();
-                const count = Object.keys(data.players || {}).length;
-                if (count >= data.maxPlayers && !data.players[currentUser.id]) {
-                    showToast("Sala cheia!", "error");
-                    return;
-                }
-
-                // Balance team assignment
-                const playersArr = Object.values(data.players || {});
-                const blueCount = playersArr.filter(p => p.team === 'blue').length;
-                const redCount = playersArr.filter(p => p.team === 'red').length;
-                const team = blueCount <= redCount ? 'blue' : 'red';
-
-                await updateDoc(roomRef, {
-                    [`players.${currentUser.id}`]: {
-                        id: currentUser.id,
-                        nickname: currentUser.nickname,
-                        team,
-                        hp: MAX_HP,
-                        medkits: START_MEDKITS,
-                        score: 0,
-                        hits: 0,
-                        shots: 0
-                    }
-                });
-                subscribeToRoom(code);
-                showScreen('screen-lobby');
-            } catch (e) {
-                console.error(e);
-                showToast("Erro ao entrar na sala.", "error");
-            }
-        };
-
-        function subscribeToRoom(code) {
-            if (roomUnsubscribe) roomUnsubscribe();
-            currentRoomCode = code;
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-            roomUnsubscribe = onSnapshot(roomRef, (snap) => {
-                if (!snap.exists()) {
-                    showToast("A sala foi encerrada.", "info");
-                    leaveRoomLocal();
-                    return;
-                }
-                currentRoomData = snap.data();
-                renderLobby();
-
-                const me = currentRoomData.players?.[currentUser.id];
-                if (me) {
-                    if (matchActive && me.hp < myHP) {
-                        triggerFlash('flash-damage');
-                        const gScreen = document.getElementById('screen-game');
-                        gScreen.classList.remove('shake-damage');
-                        void gScreen.offsetWidth;
-                        gScreen.classList.add('shake-damage');
-                        if (document.getElementById('opt-vibrate').checked && navigator.vibrate) navigator.vibrate(180);
-                    }
-                    myTeam = me.team;
-                    myHP = me.hp;
-                    myMedkits = me.medkits;
-                    myScore = me.score;
-                    myHits = me.hits;
-                    myShots = me.shots;
-                    updateHUD();
-                }
-
-                if (currentRoomData.status === 'playing' && !matchActive) {
-                    startMultiplayerMatch();
-                } else if (currentRoomData.status === 'finished' && matchActive) {
-                    finishMatch(currentRoomData.winner || 'Empate');
-                }
-            }, (err) => {
-                console.error("Snapshot error:", err);
-            });
-        }
-
-        function renderLobby() {
-            if (!currentRoomData) return;
-            document.getElementById('lobby-code').textContent = currentRoomData.code;
-            document.getElementById('lobby-mode').textContent = currentRoomData.mode === 'ffa' ? 'TODOS vs TODOS' : currentRoomData.mode;
-            const players = Object.values(currentRoomData.players || {});
-            document.getElementById('lobby-slots').textContent = `${players.length}/${currentRoomData.maxPlayers} jogadores`;
-
-            const blueList = document.getElementById('lobby-blue-list');
-            const redList = document.getElementById('lobby-red-list');
-            blueList.innerHTML = '';
-            redList.innerHTML = '';
-
-            players.forEach(p => {
-                const badge = document.createElement('div');
-                badge.className = 'bg-black/60 border border-slate-700 rounded-lg px-2.5 py-2 text-xs flex items-center justify-between';
-                badge.innerHTML = `<span class="truncate font-semibold">${p.nickname}</span>${p.id === currentRoomData.hostId ? '<i class="fa-solid fa-crown text-amber-400 text-[10px]"></i>' : ''}`;
-                if (p.team === 'blue') blueList.appendChild(badge);
-                else redList.appendChild(badge);
-            });
-
-            const isHost = currentRoomData.hostId === currentUser.id;
-            document.getElementById('btn-start-match').classList.toggle('hidden', !isHost);
-            document.getElementById('lobby-waiting-text').classList.toggle('hidden', isHost);
-        }
-
-        window.switchTeam = async function(team) {
-            if (!currentRoomCode || !currentUser) return;
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
-            await updateDoc(roomRef, { [`players.${currentUser.id}.team`]: team });
-        };
-
-        window.copyRoomCode = function() {
-            if (!currentRoomCode) return;
-            const input = document.createElement('input');
-            input.value = currentRoomCode;
-            document.body.appendChild(input);
-            input.select();
-            document.execCommand('copy');
-            document.body.removeChild(input);
-            showToast("Código copiado!", "success");
-        };
-
-        window.hostStartMatch = async function() {
-            if (!currentRoomCode) return;
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
-            await updateDoc(roomRef, { status: 'playing', startedAt: Date.now() });
-        };
-
-        window.leaveRoom = async function() {
-            if (currentRoomCode && currentUser && db) {
-                try {
-                    const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
-                    const updatedPlayers = { ...(currentRoomData?.players || {}) };
-                    delete updatedPlayers[currentUser.id];
-                    if (Object.keys(updatedPlayers).length === 0) {
-                        await deleteDoc(roomRef);
-                    } else {
-                        await updateDoc(roomRef, { players: updatedPlayers });
-                    }
-                } catch (e) {}
-            }
-            leaveRoomLocal();
-        };
-
-        function leaveRoomLocal() {
-            if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
-            currentRoomCode = null;
-            currentRoomData = null;
-            matchActive = false;
-            stopCameraAndAR();
-            showScreen('screen-menu');
-        }
-
-        // ==========================================
-        // 3. CAMERA, GPS & AR ENGINE
-        // ==========================================
-        async function startCamera() {
-            const video = document.getElementById('camera-video');
-            try {
-                if (cameraStream) {
-                    cameraStream.getTracks().forEach(t => t.stop());
-                }
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: "environment" } },
-                    audio: false
-                });
-                video.srcObject = cameraStream;
-            } catch (err) {
-                showToast("Câmera indisponível. Usando modo simulado.", "info");
-            }
-        }
-
-        function startGPS() {
-            if (!document.getElementById('opt-gps').checked || !navigator.geolocation) {
-                document.getElementById('hud-gps').textContent = 'OFF';
-                return;
-            }
-            gpsWatchId = navigator.geolocation.watchPosition(
-                (pos) => {
-                    const dist = Math.floor(10 + Math.random() * 25);
-                    document.getElementById('hud-gps').textContent = `${dist}m (Aprox.)`;
-                },
-                () => {
-                    document.getElementById('hud-gps').textContent = 'Sem sinal';
-                },
-                { enableHighAccuracy: false, maximumAge: 5000 }
-            );
-        }
-
-        window.requestPermissions = async function() {
-            await startCamera();
-            startGPS();
-            showToast("Permissões verificadas!", "success");
-        };
-
-        function stopCameraAndAR() {
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(t => t.stop());
-                cameraStream = null;
-            }
-            if (gpsWatchId !== null) {
-                navigator.geolocation.clearWatch(gpsWatchId);
-                gpsWatchId = null;
-            }
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
-            if (animationFrameId) {
-                cancelAnimationFrame(animationFrameId);
-                animationFrameId = null;
-            }
-            if (ctx && canvas) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-            }
-        }
-
-        function resizeCanvas() {
-            canvas = document.getElementById('ar-canvas');
-            ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-
-        function spawnTargets() {
-            targets = [];
-            const count = isTraining ? 3 : 2;
-            for (let i = 0; i < count; i++) {
-                targets.push(createTarget());
-            }
-        }
-
-        function createTarget() {
-            const margin = 80;
-            return {
-                x: margin + Math.random() * (window.innerWidth - margin * 2),
-                y: margin + Math.random() * (window.innerHeight - margin * 2 - 120),
-                r: 28 + Math.random() * 14,
-                vx: (Math.random() - 0.5) * 2.4,
-                vy: (Math.random() - 0.5) * 1.8,
-                color: isTraining ? '#00ff66' : (myTeam === 'blue' ? '#ff003c' : '#00f3ff')
-            };
-        }
-
-        function renderARLoop() {
-            if (!matchActive) return;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            targets.forEach(t => {
-                t.x += t.vx;
-                t.y += t.vy;
-                if (t.x < t.r || t.x > canvas.width - t.r) t.vx *= -1;
-                if (t.y < 90 || t.y > canvas.height - 150) t.vy *= -1;
-
-                // Draw AR Target Ring
-                ctx.beginPath();
-                ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-                ctx.strokeStyle = t.color;
-                ctx.lineWidth = 3;
-                ctx.shadowColor = t.color;
-                ctx.shadowBlur = 15;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(t.x, t.y, t.r * 0.45, 0, Math.PI * 2);
-                ctx.fillStyle = t.color + '44';
-                ctx.fill();
-                ctx.shadowBlur = 0;
-            });
-
-            animationFrameId = requestAnimationFrame(renderARLoop);
-        }
-
-        // ==========================================
-        // 4. MATCH & TRAINING GAMEPLAY
-        // ==========================================
-        window.startTrainingMode = async function() {
-            isTraining = true;
-            matchActive = true;
-            myTeam = 'blue';
-            myHP = MAX_HP;
-            myMedkits = START_MEDKITS;
-            myScore = 0;
-            myHits = 0;
-            myShots = 0;
-            myAmmo = MAX_AMMO;
-            isAiming = false;
-            elapsedSeconds = 0;
-
-            document.getElementById('btn-training-reset').classList.remove('hidden');
-            document.getElementById('eliminated-banner').classList.add('hidden');
-            showScreen('screen-game');
-            resizeCanvas();
-            await startCamera();
-            startGPS();
-            spawnTargets();
-            updateHUD();
-            startTimer();
-            renderARLoop();
-        };
-
-        window.resetTraining = function() {
-            myHP = MAX_HP;
-            myMedkits = START_MEDKITS;
-            myScore = 0;
-            myHits = 0;
-            myShots = 0;
-            myAmmo = MAX_AMMO;
-            elapsedSeconds = 0;
-            spawnTargets();
-            updateHUD();
-            showToast("Treino reiniciado!", "info");
-        };
-
-        async function startMultiplayerMatch() {
-            isTraining = false;
-            matchActive = true;
-            elapsedSeconds = 0;
-            document.getElementById('btn-training-reset').classList.add('hidden');
-            document.getElementById('eliminated-banner').classList.add('hidden');
-            showScreen('screen-game');
-            resizeCanvas();
-            await startCamera();
-            startGPS();
-            spawnTargets();
-            updateHUD();
-            startTimer();
-            renderARLoop();
-        }
-
-        function startTimer() {
-            if (timerInterval) clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                elapsedSeconds++;
-                const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-                const s = String(elapsedSeconds % 60).padStart(2, '0');
-                document.getElementById('hud-timer').textContent = `${m}:${s}`;
-            }, 1000);
-        }
-
-        function updateHUD() {
-            const isFFA = !isTraining && currentRoomData?.mode === 'ffa';
-            document.getElementById('hud-team-badge').textContent = isFFA ? '⚔️ TODOS' : (myTeam === 'blue' ? '🔵 AZUL' : '🔴 VERMELHA');
-            document.getElementById('hud-team-badge').className = isFFA ? 'text-amber-400' : (myTeam === 'blue' ? 'text-cyan-400' : 'text-rose-400');
-            document.getElementById('hud-hp-text').textContent = `${myHP} / ${MAX_HP}`;
-            document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (myHP / MAX_HP) * 100)}%`;
-
-            // Light Wars AR vertical HP & Ammo bars
-            document.getElementById('lw-hp-num').textContent = myHP;
-            document.getElementById('lw-hp-fill').style.height = `${Math.max(0, (myHP / MAX_HP) * 100)}%`;
-            document.getElementById('lw-ammo-num').textContent = myAmmo;
-            const ticksEl = document.getElementById('lw-ammo-ticks');
-            if (ticksEl) {
-                let html = '';
-                for (let i = MAX_AMMO; i >= 1; i--) {
-                    html += `<div class="h-1 w-full rounded-[1px] ${i <= myAmmo ? 'bg-white' : 'bg-white/20'}"></div>`;
-                }
-                ticksEl.innerHTML = html;
-            }
-
-            document.getElementById('hud-medkits').textContent = myMedkits;
-            document.getElementById('hud-score').textContent = myScore;
-            document.getElementById('hud-hits').textContent = myHits;
-            document.getElementById('hud-shots').textContent = myShots;
-
-            const isDead = myHP <= 0;
-            document.getElementById('btn-fire').disabled = isDead;
-            document.getElementById('eliminated-banner').classList.toggle('hidden', !isDead);
-        }
-
-        window.toggleAim = function() {
-            isAiming = !isAiming;
-            document.getElementById('camera-video').classList.toggle('aiming', isAiming);
-            document.getElementById('lw-gun').classList.toggle('aiming', isAiming);
-            document.getElementById('btn-aim').classList.toggle('active', isAiming);
-        };
-
-        window.reloadWeapon = function() {
-            if (!matchActive || myHP <= 0) return;
-            myAmmo = MAX_AMMO;
-            playSound('heal');
-            showToast("Arma recarregada (17/17)!", "info");
-            updateHUD();
-        };
-
-        window.fireWeapon = async function() {
-            if (!matchActive || myHP <= 0) return;
-            if (myAmmo <= 0) {
-                showToast("Sem munição! Toque em REL para recarregar.", "error");
-                return;
-            }
-            myAmmo--;
-            // Recoil & Muzzle Flash
-            const gun = document.getElementById('lw-gun');
-            const flash = document.getElementById('muzzle-flash');
-            gun.classList.add('recoil');
-            flash.classList.add('active');
-            setTimeout(() => {
-                gun.classList.remove('recoil');
-                flash.classList.remove('active');
-            }, 90);
-
-            playSound('shoot');
-            triggerFlash('flash-shot');
-            if (document.getElementById('opt-vibrate').checked && navigator.vibrate) navigator.vibrate(40);
-
-            myShots++;
-            const cx = window.innerWidth / 2;
-            const cy = window.innerHeight / 2;
-
-            let hit = false;
-            for (let i = 0; i < targets.length; i++) {
-                const t = targets[i];
-                const dist = Math.hypot(cx - t.x, cy - t.y);
-                if (dist <= t.r + 22) {
-                    hit = true;
-                    targets[i] = createTarget();
-                    break;
-                }
-            }
-
-            if (hit) {
-                playSound('hit');
-                myHits++;
-                myScore += 100;
-                showToast("ACERTO! +100 PTS", "success");
-
-                if (!isTraining && currentRoomCode && currentRoomData) {
-                    // Damage first alive enemy (or any other player in FFA mode) in Firestore
-                    const isFFA = currentRoomData.mode === 'ffa';
-                    const enemies = Object.values(currentRoomData.players || {}).filter(p => (isFFA ? p.id !== currentUser.id : p.team !== myTeam) && p.hp > 0);
-                    const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
-                    const updates = {
-                        [`players.${currentUser.id}.score`]: myScore,
-                        [`players.${currentUser.id}.hits`]: myHits,
-                        [`players.${currentUser.id}.shots`]: myShots
-                    };
-                    if (enemies.length > 0) {
-                        const target = enemies[0];
-                        const newHp = Math.max(0, target.hp - SHOT_DAMAGE);
-                        updates[`players.${target.id}.hp`] = newHp;
-                    }
-                    await updateDoc(roomRef, updates);
-                }
-            } else if (!isTraining && currentRoomCode) {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
-                await updateDoc(roomRef, { [`players.${currentUser.id}.shots`]: myShots });
-            }
-
-            updateHUD();
-        };
-
-        window.useMedkit = async function() {
-            if (!matchActive || myHP <= 0) return;
-            if (myMedkits <= 0) {
-                showToast("Você não tem mais kits médicos!", "error");
-                return;
-            }
-            if (myHP >= MAX_HP) {
-                showToast("Sua vida já está cheia (400 HP)!", "info");
-                return;
-            }
-
-            myMedkits--;
-            myHP = Math.min(MAX_HP, myHP + MEDKIT_HEAL);
-            playSound('heal');
-            triggerFlash('flash-heal');
-            showToast(`+${MEDKIT_HEAL} HP recuperado!`, "success");
-            updateHUD();
-
-            if (!isTraining && currentRoomCode) {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
-                await updateDoc(roomRef, {
-                    [`players.${currentUser.id}.hp`]: myHP,
-                    [`players.${currentUser.id}.medkits`]: myMedkits
-                });
-            }
-        };
-
-        window.exitGame = async function() {
-            matchActive = false;
-            stopCameraAndAR();
-            // Save stats to account
-            if (currentUser && db) {
-                try {
-                    currentUser.score = (currentUser.score || 0) + myScore;
-                    currentUser.hits = (currentUser.hits || 0) + myHits;
-                    currentUser.shots = (currentUser.shots || 0) + myShots;
-                    const accRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', currentUser.nickname.toLowerCase());
-                    await updateDoc(accRef, {
-                        score: currentUser.score,
-                        hits: currentUser.hits,
-                        shots: currentUser.shots
-                    });
-                    updateMenuUI();
-                } catch (e) {}
-            }
-            finishMatch(isTraining ? "Treino Finalizado" : "Partida Encerrada");
-        };
-
-        function finishMatch(winnerText) {
-            matchActive = false;
-            stopCameraAndAR();
-            document.getElementById('res-winner').textContent = winnerText;
-            document.getElementById('res-score').textContent = myScore;
-            document.getElementById('res-hits').textContent = myHits;
-            document.getElementById('res-shots').textContent = myShots;
-            showScreen('screen-results');
-        }
-
-        window.playAgain = function() {
-            if (isTraining) startTrainingMode();
-            else if (currentRoomCode) showScreen('screen-lobby');
-            else showScreen('screen-menu');
-        };
-
-        // Init on load
-        window.onload = () => {
-            initFirebase();
-            let nickname = '';
-            let playerId = '';
-            try {
-                nickname = localStorage.getItem('redecamera.nickname') || '';
-                playerId = localStorage.getItem('redecamera.playerId') || '';
-                if (nickname && !playerId) {
-                    playerId = 'RC-' + Math.floor(100000 + Math.random() * 900000);
-                    localStorage.setItem('redecamera.playerId', playerId);
-                }
-            } catch (err) {}
-            if (nickname) {
-                currentUser = { id: playerId || 'RC-LOCAL', nickname, score: 0, hits: 0, shots: 0 };
-                document.getElementById('auth-nickname').value = nickname;
-                updateMenuUI();
-                showScreen('screen-menu');
-            }
-        };
-    </script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Corta Giro</title>
+<meta name="claude:search" content="Corta Giro é um jogo 3D de moto e grau numa quebrada. O jogador empina, faz RL, faz entregas, foge da polícia e personaliza a moto na oficina.">
+<style>
+:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#6fb7f0;font:700 14px system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block}
+.p{position:fixed;background:#101522cc;border-radius:10px;padding:6px 10px}
+#hud{left:8px;top:calc(8px + env(safe-area-inset-top,0px))}
+#map{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top,0px));width:96px;height:96px;border-radius:50%;border:2px solid #fff}
+#msg{position:fixed;width:100%;top:24%;text-align:center;font-size:24px;text-shadow:0 2px 4px #000;pointer-events:none}
+button{font:inherit;color:#fff;background:#101522bb;border:2px solid #fff6;border-radius:40px;min-width:60px;height:60px;touch-action:none}
+button.on{filter:brightness(2)}
+.g{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;grid-template-columns:1fr 1fr}
+#top{position:fixed;left:8px;top:calc(76px + env(safe-area-inset-top,0px));display:grid;grid-template-columns:auto auto;gap:5px}
+#top button{height:34px;font-size:12px}
+#stick{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:#101522aa;border:2px solid #fff6;touch-action:none}
+#knob{position:absolute;left:37px;top:37px;width:52px;height:52px;border-radius:50%;background:#ffc400;pointer-events:none}
+#shop{display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:230px;text-align:center;z-index:18}
+#extras{position:fixed;right:8px;bottom:150px;display:grid;gap:6px;z-index:5}#extras button{height:48px;min-width:72px;font-size:11px;background:#172033e8}
+#bigmap{display:none;position:fixed;inset:5%;z-index:30;background:#101522f2;border:3px solid #fff;border-radius:18px;padding:12px;text-align:center}#bigmap canvas{width:100%;height:calc(100% - 55px);background:#303943;border-radius:12px}#bigmap button{height:38px;min-width:110px;margin-top:6px}
+#gameover{display:none;position:fixed;inset:0;z-index:40;background:#080b13ed;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}#gameover h1{font-size:42px;color:#ff4545;text-shadow:0 3px #000}#gameover button{background:#168a3a;min-width:170px}
+#garage{display:none;position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);width:min(290px,90vw);background:#101522f5;border:2px solid #fff;border-radius:16px;padding:14px;text-align:center}#garage button{height:44px;width:100%;margin:4px 0}
+#menu small{max-width:85%;line-height:1.5;color:#d5d9e4}#menu .mode{height:42px;min-width:130px;font-size:13px}
+#shop button{width:100%;height:42px;margin:4px 0}
+#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0b1020d9;text-align:center}
+#menu h1{margin:0;font-size:46px;color:#ffc400;text-shadow:0 4px 0 #000}
+#play{width:200px;height:64px;font-size:24px;background:#178a3a}
+#phone{display:none;position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(290px,90vw);height:min(470px,90vh);box-sizing:border-box;border:8px solid #111;border-radius:30px;background:#171b26;overflow:hidden;flex-direction:column}
+#phead{display:flex;align-items:center;gap:8px;padding:10px;background:#128c4a}
+#phead span{flex:1}
+#phead button{height:32px;min-width:36px;font-size:13px}
+#pbody{flex:1;overflow:auto;padding:8px;touch-action:pan-y;display:flex;flex-direction:column;gap:6px}
+#pbody button{flex:none;height:auto;min-height:48px;border-radius:14px;padding:8px 12px;text-align:left}
+.bl{padding:8px 10px;border-radius:12px;background:#2b3245;max-width:85%;font-weight:500}
+.bl.eu{align-self:flex-end;background:#0f6b3a}
+@media(orientation:portrait){#extras{bottom:145px;right:5px}#top{transform:scale(.86);transform-origin:top left}#stick{width:112px;height:112px}#knob{left:30px;top:30px}}
+#menu{overflow:auto;justify-content:safe center;gap:8px!important;padding:8px 0}#menu h1{font-size:40px}#play{flex:none}#menu button{flex:none}
+#extras{grid-template-columns:1fr 1fr}
+#opt{display:none;z-index:35;left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,86vw);max-height:86vh;overflow:auto;text-align:center;padding:12px}#opt button{width:100%;height:42px;margin:3px 0}
+#bigmap{flex-direction:column;gap:6px}#bigmap[style*="block"]{display:flex!important}#bigmap canvas{flex:1;min-height:0;object-fit:contain}
+#casas{display:flex;gap:4px;justify-content:center}#casas button{min-width:0!important;font-size:11px;margin:0}
+#dbar{display:none;position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;justify-content:center;gap:6px;z-index:6}
+.deco #dbar{display:flex}.deco #stick,.deco .g,.deco #extras,.deco #top,.deco #map{display:none}
+#act,#pular{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:190px;z-index:7;height:46px;padding:0 16px;background:#c2740a}
+.cine #pular{display:block}.cine #stick,.cine .g,.cine #extras,.cine #top,.cine #map,.cine #hud{display:none}
+#wanted{position:fixed;width:100%;top:12%;text-align:center;font-size:26px;color:#ffd21f;pointer-events:none}
+#bar{display:none;position:fixed;left:30%;width:40%;top:18%;height:12px;background:#0009;border:2px solid #fff;border-radius:8px;overflow:hidden}#bar i{display:block;height:100%;background:#f33}
+#jail{display:none;position:fixed;inset:0;z-index:45;align-items:center;justify-content:center;font-size:34px;background:repeating-linear-gradient(90deg,#000d 0 40px,#555 40px 48px)}
+#opt,#opt button{touch-action:pan-y}#pbody input{font:inherit;padding:12px;border-radius:12px;border:0;user-select:text;-webkit-user-select:text}
+#stick2{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:#101522aa;border:2px solid #fff6;touch-action:none}
+#knob2{position:absolute;left:37px;top:37px;width:52px;height:52px;border-radius:50%;background:#36c5ff;pointer-events:none}
+.g{right:158px!important}.cine #stick2,.deco #stick2{display:none}
+@media(orientation:portrait){#stick2{width:112px;height:112px}#knob2{left:30px;top:30px}.g{right:8px!important;bottom:140px}#extras{left:5px;right:auto;bottom:140px}#act,#pular{bottom:345px}}
+#puz{display:none;position:fixed;inset:0;z-index:38;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#080b13ee;font-size:18px}
+#puz>div:nth-child(2){width:120px;height:60px;border-radius:12px;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+#fios{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fios button{width:120px;border-radius:14px}#puz>button{height:40px;padding:0 20px}
+</style></head><body>
+<div id="hud" class="p"></div><canvas id="map" width="96" height="96"></canvas><div id="msg"></div><div id="extras"><button data-k="mao">MÃO PRO ALTO</button><button id="punch">SOCO</button><button id="elbow">COTOVELO</button><button id="spray">LANÇADOR</button><button id="mapopen">MAPA</button><button id="orient">TELA: DEITADA</button></div><div id="bigmap"><b>MAPA DA CIDADE</b><div id="casas"></div><canvas id="maplarge" width="600" height="600"></canvas><button id="mapclose">FECHAR MAPA</button></div><div id="gameover"><h1>SE LASCOU!</h1><p>Você ficou sem vida.</p><button id="respawn">RENASCER</button></div><div id="garage"><b>GARAGEM / POSTO</b><p id="garagetxt">O que deseja fazer?</p><button id="fuel">Abastecer · R$80</button><button id="wash">Lavar veículo · R$40</button><button id="repair">Reparar veículo · R$120</button><button id="garageclose">Sair</button></div>
+<div id="top"><button id="home">🏠 Menu</button><button id="gate" style="display:none">Abrir portão</button><button id="decor" style="display:none">🛋️ Decorar</button><button id="cam">Câmera</button><button id="foot">Descer</button><button id="shopb">Oficina</button><button id="reset">Voltar</button><button id="cell">Abrir celular</button></div>
+<div id="phone"><div id="phead"><button id="pback">‹</button><span id="ptitle"></span><button id="pclose">✕</button></div><div id="pbody"></div></div>
+<div id="menu"><h1>CORTA GIRO</h1><div>Grau, entrega e fuga na quebrada</div><button id="play">JOGAR SOLO</button><button class="mode" id="custom">PERSONALIZAR</button><button class="mode" id="cfg">AJUSTES</button><button class="mode" id="modo"></button><button class="mode" id="codes">CÓDIGOS</button><button class="mode" id="sombox">CAIXA DE SOM</button><button class="mode" id="online">MODO ONLINE</button><small>Online e voz: precisam de servidor e conexão multiplayer.<br>Créditos: Kaio — dono, animação e físicas · Rick — roteiro e ideias.<br>Códigos: 123kaio · 134 · 182</small></div>
+<div id="ytplayer" style="display:none;position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1"></div>
+<div id="opt" class="p"></div>
+<div id="dbar"><button id="dloja">Loja</button><button id="dgira">Girar</button><button id="dvende">Vender</button><button id="dok">Pronto</button></div>
+<button id="act"></button><button id="pular">Pular cena</button><div id="wanted"></div><div id="bar"><i></i></div><div id="jail"></div><div id="puz"></div>
+<div id="stick2"><div id="knob2"></div></div>
+<div id="stick"><div id="knob"></div></div>
+<div class="g" style="right:8px"><button data-k="rl">RL</button><button data-k="m" style="background:#6d28d9cc">MOLEJO</button><button data-k="b" style="background:#c22c">FREIO/RÉ</button><button data-k="a" style="background:#178a3add">ACELERA</button></div>
+<div id="shop" class="p">OFICINA<button id="paint">Pintura nova · R$150</button><button id="motor">Motor mais forte · R$500</button><button id="close">Fechar</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE;
+let S={money:0,rec:0,motor:0,color:0x1597e5,camisa:0x17a34a,capacete:true,ceu:1,som:true,hd:true,casas:[0],motos:[0],moto:0,pecas:0,contatos:[],modo:0,moveis:{0:[['Cama',24,-4,0]]},natal:false,turbo:false,silenc:false,yturl:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('cortagiro')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('cortagiro',JSON.stringify(S))}catch(e){}};
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
+const sc=new T.Scene();sc.background=new T.Color(0x6fb7f0);sc.fog=new T.Fog(0x6fb7f0,60,190);
+const cam=new T.PerspectiveCamera(72,1,.1,400);
+const size=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+sc.add(new T.HemisphereLight(0xffffff,0x556044,.9));const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(30,60,20);sc.add(sun);
+const M=c=>new T.MeshLambertMaterial({color:c});
+const Pmat=(c,s=40)=>new T.MeshPhongMaterial({color:c,shininess:s,specular:0x333333});
+function makeTex(col1,col2,size=64,type='noise'){
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+  x.fillStyle=col1;x.fillRect(0,0,size,size);
+  if(type==='noise'){for(let i=0;i<size*size/4;i++){x.fillStyle=col2;x.globalAlpha=.15+Math.random()*.25;x.fillRect(Math.random()*size,Math.random()*size,2+Math.random()*3,2+Math.random()*3)}}
+  else if(type==='brick'){x.fillStyle=col2;for(let y=0;y<size;y+=8)for(let xx=(y/8%2)*4;xx<size;xx+=8)x.fillRect(xx,y,7,7)}
+  else if(type==='road'){x.fillStyle=col2;for(let i=0;i<size;i+=16)x.fillRect(i,size/2-1,8,2)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,8);return t;
+}
+const roadTex=makeTex('#3a3e48','#2a2e36',64,'road');
+const brickTex=makeTex('#8b6b4a','#6b4b2a',64,'brick');
+const grassTex=makeTex('#3d8b4a','#2d6b3a',64,'noise');
+function box(w,h,d,c,x,y,z,p=sc){const m=new T.Mesh(new T.BoxGeometry(w,h,d),c.isMaterial?c:M(c));m.position.set(x,y,z);p.add(m);return m}
+const ground=new T.Mesh(new T.BoxGeometry(400,.2,400),new T.MeshPhongMaterial({map:roadTex,color:0x555a66}));ground.position.set(0,-.1,0);sc.add(ground);
+const rnd=a=>a[Math.random()*a.length|0],cols=[0xd9663b,0xc94f43,0xe6b43c,0x5c9e6f,0x5b86b5,0xa9a39a,0xb5714a];
+for(let i=-3;i<3;i++)for(let j=-3;j<3;j++){const cx=i*40+20,cz=j*40+20;box(28,.3,28,0xb9b4a8,cx,.05,cz);
+for(const q of[-1,1]){for(const[y,c]of[[.45,0xd62828],[.8,0xf4f4f4]]){box(23,.22,.25,c,cx,y,cz+q*11.5);box(.25,.22,23,c,cx+q*11.5,y,cz)}
+for(let u=-11.5;u<=11.5;u+=5.75){box(.18,1,.18,0x333333,cx+u,.5,cz+q*11.5);box(.18,1,.18,0x333333,cx+q*11.5,.5,cz+u)}}
+for(const a of[-6,6])for(const b of[-6,6]){const h=4+Math.random()*8,x=cx+a,z=cz+b;const bmat=new T.MeshPhongMaterial({map:Math.random()>.4?brickTex:null,color:rnd(cols),shininess:15});box(10.4,h,10.4,bmat,x,h/2,z);box(10.8,.3,10.8,0x6b4636,x,h,z);
+for(let y=2;y<h-1;y+=3){box(10.5,1.1,2,0x26374d,x,y,z-2.6);box(10.5,1.1,2,0x26374d,x,y,z+2.6);box(2,1.1,10.5,0x26374d,x,y,z)}
+if(Math.random()<.4)box(2,1.6,2,0x2f6fd0,x,h+1,z)}}
+for(let k=-3;k<=3;k++)for(let t=-118;t<120;t+=8){box(.3,.02,3,0xffd21f,k*40,.02,t);box(3,.02,.3,0xffd21f,t,.02,k*40)}
+for(let k=-3;k<3;k++)box(.08,.08,240,0x111111,k*40+5,7,0);
+function bike(color){const g=new T.Group(),tilt=new T.Group();g.add(tilt);
+const P3=(c,s=60)=>new T.MeshPhongMaterial({color:c,shininess:s});
+const paint=P3(color,110),black=P3(0x14151a,25),chrome=P3(0xc9ced6,140),gold=P3(0xd9a321,90),white=P3(0xe9ebee),skin=P3(0xb5774f,10),glass=P3(0xa9d4f0,200);
+const add=(geo,m,x,y,z,p=tilt)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o};
+const rod=(A,B,r,m,p=tilt)=>{const a=new T.Vector3(...A),d=new T.Vector3(...B).sub(a),o=add(new T.CylinderGeometry(r,r,d.length(),10),m,0,0,0,p);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o};
+const blob=(sx,sy,sz,m,x,y,z,p)=>{const o=add(new T.SphereGeometry(1,18,12),m,x,y,z,p);o.scale.set(sx,sy,sz);return o};
+for(const z of[-.8,.8]){const w=new T.Group();w.position.set(0,.49,z);w.rotation.y=Math.PI/2;w.userData.w=true;tilt.add(w);
+add(new T.TorusGeometry(.38,.11,12,28),black,0,0,0,w);add(new T.TorusGeometry(.27,.025,8,28),paint,0,0,0,w);
+for(let i=0;i<6;i++){const q=i*Math.PI/6,x=Math.cos(q)*.27,y=Math.sin(q)*.27;rod([x,y,0],[-x,-y,0],.014,chrome,w)}
+rod([0,0,-.12],[0,0,.12],.07,chrome,w);
+for(const s of[-.13,.13])add(new T.TorusGeometry(.53,.035,6,14,1.7),paint,0,0,s*.5,w).rotation.z=.72}
+blob(.2,.2,.3,black,0,.62,0);for(let i=0;i<4;i++)box(.38,.025,.34,chrome,0,.55+i*.06,-.05,tilt);
+blob(.27,.2,.42,paint,0,1.04,-.17);add(new T.CylinderGeometry(.075,.075,.04,16),chrome,0,1.24,-.17);
+blob(.17,.09,.48,black,0,1.03,.4);blob(.14,.11,.34,paint,0,1,.82);box(.16,.07,.08,0xff2a2a,0,1,1.15,tilt);
+blob(.19,.19,.14,black,0,1.14,-.74);blob(.13,.13,.05,P3(0xfff6c0,200),0,1.14,-.87);
+for(const s of[-1,1]){rod([s*.15,.49,-.8],[s*.15,.9,-.7],.04,chrome);rod([s*.15,.9,-.7],[s*.15,1.28,-.6],.055,gold);
+rod([0,1.27,-.57],[s*.26,1.33,-.57],.035,white);rod([s*.26,1.33,-.57],[s*.5,1.29,-.5],.035,white);rod([s*.42,1.31,-.52],[s*.58,1.28,-.48],.05,black);
+rod([s*.36,1.31,-.54],[s*.47,1.66,-.62],.02,black);blob(.12,.08,.035,black,s*.49,1.69,-.63);blob(.1,.062,.012,glass,s*.49,1.69,-.595);
+rod([s*.12,.62,.1],[s*.13,.49,.8],.035,black)}
+rod([.22,.55,-.15],[.25,.45,.35],.05,chrome);rod([.25,.45,.35],[.27,.62,1.1],.085,chrome);
+const cv=document.createElement('canvas');cv.width=128;cv.height=72;const cx=cv.getContext('2d'),tex=new T.CanvasTexture(cv);
+box(.4,.23,.06,black,0,1.43,-.66,tilt).rotation.x=-.4;
+add(new T.PlaneGeometry(.33,.18),new T.MeshBasicMaterial({map:tex}),0,1.443,-.627).rotation.x=-.4;
+let shown;const dash=(v,gr)=>{if(shown===v+gr)return;shown=v+gr;cx.fillStyle='#1b7fd1';cx.fillRect(0,0,128,72);cx.fillStyle='#fff';cx.textAlign='right';cx.font='bold 46px sans-serif';cx.fillText(v,82,55);cx.font='bold 26px sans-serif';cx.fillText(gr,116,55);cx.font='12px sans-serif';cx.fillText('km/h',116,18);tex.needsUpdate=true};dash(0,'N');
+const rider=new T.Group();tilt.add(rider);
+const shirt=P3(color===null?0:S.camisa,15);box(.45,.62,.3,shirt,0,1.5,.2,rider);const head=new T.Mesh(new T.SphereGeometry(.21,12,10),M(0xb5774f));head.position.set(0,2.02,.12);rider.add(head);box(.44,.13,.4,0xd62828,0,2.18,.1,rider);
+const arm=new T.Group(),inner=new T.Group();arm.position.set(.27,1.72,.18);inner.position.set(-.27,-1.72,-.18);arm.add(inner);rider.add(arm);
+for(const s of[-1,1]){const br=s>0?inner:rider;rod([s*.27,1.72,.18],[s*.45,1.45,-.1],.085,shirt,br);rod([s*.45,1.45,-.1],[s*.49,1.34,-.45],.055,skin,br);blob(.075,.055,.085,skin,s*.5,1.32,-.5,br);
+rod([s*.14,1.12,.35],[s*.3,1.02,-.15],.11,P3(0x2b3a55,10),rider);rod([s*.3,1.02,-.15],[s*.3,.55,0],.08,P3(0x2b3a55,10),rider);blob(.09,.07,.15,white,s*.3,.52,-.05,rider)}
+const body=new T.Group();[...tilt.children].forEach(o=>{if(!o.userData.w)body.add(o)});tilt.add(body);
+sc.add(g);return{g,tilt,body,rider,paint,head,dash,arm,shirt}}
+const me=bike(S.color);
+const man=new T.Group();box(.5,.7,.3,0x17a34a,0,1.15,0,man);box(.36,.36,.36,0xb5774f,0,1.7,0,man);box(.42,.13,.42,0xd62828,0,1.93,0,man);
+const limb=(x,y,w,h,c)=>{const g=new T.Group();g.position.set(x,y,0);box(w,h,w,c,0,-h/2,0,g);man.add(g);return g};
+const legs=[limb(-.13,.8,.2,.8,0x2b3a55),limb(.13,.8,.2,.8,0x2b3a55)],arms=[limb(-.33,1.45,.13,.65,0xb5774f),limb(.33,1.45,.13,.65,0xb5774f)];
+let anim=null;man.visible=false;sc.add(man);
+const cop=new T.Group();box(2,.8,4,0xf2f2f2,0,.8,0,cop);box(1.8,.7,2,0x1f2b44,0,1.5,0,cop);const siren=box(1,.25,.4,0xff2020,0,2,0,cop);cop.position.set(40,0,-60);sc.add(cop);
+const cars=[];for(let i=0;i<8;i++){const c=new T.Group();box(1.9,.8,3.6,rnd(cols),0,.8,0,c);box(1.7,.6,1.8,0x26374d,0,1.45,0,c);c.position.set((i%6-3)*40+3,0,Math.random()*240-120);sc.add(c);cars.push(c)}
+const goal=new T.Mesh(new T.CylinderGeometry(2,2,12,16,1,true),new T.MeshBasicMaterial({color:0xffe000,transparent:true,opacity:.4,side:2}));sc.add(goal);
+const poles=[];
+for(let i=-3;i<3;i++)for(let j=-3;j<3;j++){const cx=i*40+20,cz=j*40+20;
+for(const[x,z,dx,dz]of[[cx-12.8,cz,-1,0],[cx+12.8,cz,1,0],[cx,cz-12.8,0,-1],[cx,cz+12.8,0,1]]){box(.22,6,.22,0x555b66,x,3,z);box(dx?1.3:.15,.12,dz?1.3:.15,0x555b66,x+dx*.6,6,z+dz*.6);box(.45,.18,.45,new T.MeshBasicMaterial({color:0xfff2a8}),x+dx*1.2,5.9,z+dz*1.2);poles.push([x,z])}}
+const lamp=()=>[0,1,2].map(()=>new T.MeshBasicMaterial({color:0x222222})),luzZ=lamp(),luzX=lamp();
+for(let k=-2;k<=2;k++)for(let j=-2;j<=2;j++){const x=k*40+7.3,z=j*40+7.3;box(.25,4.4,.25,0x2b2f36,x,2.2,z);box(.55,1.5,.55,0x15171c,x,4.9,z);
+for(let n=0;n<3;n++){const y=5.35-n*.45;box(.3,.3,.08,luzZ[n],x,y,z-.3);box(.3,.3,.08,luzZ[n],x,y,z+.3);box(.08,.3,.3,luzX[n],x-.3,y,z);box(.08,.3,.3,luzX[n],x+.3,y,z)}poles.push([x,z])}
+let zVerde=true;
+function lights(){const q=clock%14,zs=q<6?2:q<7?1:0,xs=q<7?0:q<13?2:1;zVerde=zs===2;const on=[0xff2a2a,0xffd21f,0x22e06a];
+for(let n=0;n<3;n++){luzZ[n].color.setHex(n===zs?on[n]:0x222222);luzX[n].color.setHex(n===xs?on[n]:0x222222)}}
+function traffic(dt){for(const c of cars){const z=c.position.z,line=Math.ceil((z+9)/40)*40-9;
+const red=!zVerde&&Math.abs(line)<=90&&line-z<.6;
+const queue=cars.some(o=>o!==c&&o.position.x===c.position.x&&o.position.z>z&&o.position.z-z<5);
+if(!red&&!queue){c.position.z+=8*dt;if(c.position.z>120)c.position.z=-120}}}
+const peds=[];
+for(let n=0;n<36;n++){const g=new T.Group(),cx=(n%6-3)*40+20,cz=((n/6|0)-3)*40+20;
+box(.45,.65,.28,rnd(cols),0,1.1,0,g);box(.32,.32,.32,rnd([0xb5774f,0x8d5a3b,0xe0b08a]),0,1.6,0,g);
+const perna=x=>{const l=new T.Group();l.position.set(x,.8,0);box(.18,.8,.2,0x2b3a55,0,-.4,0,l);g.add(l);return l};
+sc.add(g);peds.push({g,cx,cz,l:perna(-.12),r:perna(.12),s:Math.random()*97.6,v:(1+Math.random())*(n%2?1:-1),sust:0})}
+function walk(dt){for(const p of peds){if(p.down)continue;p.s=(p.s+p.v*dt+97.6)%97.6;const lado=p.s/24.4|0,u=p.s%24.4-12.2,h=12.2;
+let[x,z]=[[u,-h],[h,u],[-u,h],[-h,-u]][lado];x+=p.cx;z+=p.cz;
+if(!foot&&Math.abs(P.v)>2&&p.sust<=0&&Math.hypot(P.x-x,P.z-z)<2.4){p.sust=1;say('Ô! Olha o pedestre!',1)}
+p.sust-=dt;const k=Math.max(0,p.sust),d=Math.hypot(x-P.x,z-P.z)||1;
+p.g.position.set(x+(x-P.x)/d*k*1.5,Math.sin(k*Math.PI)*.7,z+(z-P.z)/d*k*1.5);
+const rumo=lado%2?[0,lado===1?1:-1]:[lado===0?1:-1,0];p.g.rotation.y=Math.atan2(rumo[0]*p.v,rumo[1]*p.v);
+p.l.rotation.x=Math.sin(clock*7+p.cx)*.6;p.r.rotation.x=-p.l.rotation.x}}
+let carry=false;const newGoal=()=>{const a=((Math.random()*7|0)-3)*40,b=Math.random()*220-110;Math.random()<.5?goal.position.set(a,6,b):goal.position.set(b,6,a)};newGoal();
+let P={x:3,z:20,h:0,v:0},W={x:0,z:0,h:0},foot=false,a=0,t=0,fall=0,chase=false,view=0,msgT=0,clock=0;
+const K={};
+const say=(s,d=2)=>{$('msg').textContent=s;msgT=d};
+let ac,osc,gain;
+function sound(){if(ac)return ac.resume();try{ac=new AudioContext();osc=ac.createOscillator();osc.type='sawtooth';gain=ac.createGain();gain.gain.value=0;osc.connect(gain).connect(ac.destination);osc.start()}catch(e){ac=null}}
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,set=v=>{K[k]=v;b.classList.toggle('on',v)};
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);sound();set(true)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>set(false)});
+let jx=0,jy=0,rx=0,ry=0,camY=0,camP=0;const st=$('stick'),s2=$('stick2');
+const olha=(x,y)=>{const n=Math.max(1,Math.hypot(x,y));rx=x/n;ry=y/n;$('knob2').style.transform=`translate(${rx*40}px,${ry*40}px)`};
+const arr2=e=>{const q=s2.getBoundingClientRect();olha((e.clientX-q.left-q.width/2)/45,(e.clientY-q.top-q.height/2)/45)};
+s2.onpointerdown=e=>{s2.setPointerCapture(e.pointerId);arr2(e)};s2.onpointermove=e=>{if(s2.hasPointerCapture(e.pointerId))arr2(e)};
+s2.onpointerup=s2.onpointercancel=s2.onlostpointercapture=()=>olha(0,0);
+const stick=(x,y)=>{const n=Math.max(1,Math.hypot(x,y));jx=x/n;jy=y/n;$('knob').style.transform=`translate(${jx*40}px,${jy*40}px)`};
+const drag=e=>{const r=st.getBoundingClientRect();stick((e.clientX-r.left-r.width/2)/45,(e.clientY-r.top-r.height/2)/45)};
+st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);sound();drag(e)};
+st.onpointermove=e=>{if(st.hasPointerCapture(e.pointerId))drag(e)};
+st.onpointerup=st.onpointercancel=st.onlostpointercapture=()=>stick(0,0);
+const keys={m:'m',ArrowLeft:'l',ArrowRight:'r',ArrowUp:'a',ArrowDown:'b',' ':'g',x:'rl'};
+onkeydown=e=>{if(keys[e.key]){K[keys[e.key]]=true;sound()}};onkeyup=e=>{if(keys[e.key])K[keys[e.key]]=false};
+$('cam').onclick=()=>{view=(view+1)%3;say(['1ª pessoa','Atrás','De lado'][view],1)};
+$('reset').onclick=()=>{if(jail>0)return;larga();me.tilt.rotation.z=0;man.rotation.set(0,0,0);P={x:3,z:20,h:0,v:0};a=fall=0;anim=null;chase=false;foot=false;man.visible=false;me.rider.visible=true;$('foot').textContent='Descer'};
+$('foot').onclick=()=>{if(fall>0||anim)return;
+if(!foot){if(Math.abs(P.v)>2)return say('Pare a moto primeiro');W={x:P.x,z:P.z,h:P.h};P.v=a=0;let x=P.x+Math.cos(P.h)*1.5,z=P.z-Math.sin(P.h)*1.5;if(solid(x,z))x=2*P.x-x,z=2*P.z-z;anim={p:0,d:1,x,z}}
+else{if(Math.hypot(P.x-W.x,P.z-W.z)>4)return say('Chegue perto da moto');anim={p:1,d:-1,x:P.x,z:P.z};P={...W,v:0};foot=false}
+man.visible=true;me.rider.visible=false};
+$('shopb').onclick=()=>{$('shop').style.display='block'};$('close').onclick=()=>$('shop').style.display='none';
+const buy=(price,fn)=>{if(S.money<price)return say('Grana curta');S.money-=price;fn();save();say('Comprado!')};
+$('paint').onclick=()=>buy(150,()=>{S.color=rnd([0x1597e5,0xe11d48,0xfacc15,0x111111,0x7c3aed,0xf8fafc,0x22c55e].filter(c=>c!==S.color));me.paint.color.set(S.color)});
+$('motor').onclick=()=>{if(S.motor>=3)return say('Motor no máximo');buy(500,()=>S.motor++)};
+const HZ=[137,230,330],gates=[false,false,false];let deco=false;
+const solid=(x,z)=>{if(z<=121)return Math.abs(x)>121||[x,z].every(n=>{const m=((n%40)+40)%40;return m>8.4&&m<31.6});
+if(x<-5.4&&x>-22&&[180,280,380].some(h=>Math.abs(z-h)<7))return false;
+for(let i=0;i<3;i++){const d=Math.abs(z-HZ[i]);if(x>5.4&&x<30&&d<7){if(x<6.3)return!gates[i];return Math.abs(x-16)<.35&&d>1.7}}
+return!(z<515&&Math.abs(x)<6)};
+const FALL=2.8;let livre=0;let Q={dir:-1,sx:0,sz:0,turn:false};
+function crash(s,turn=false,dir=-1){if(fall>0)return;if(veh){P.v*=-.2;return say(s.replace(' Caiu',''))}if(s.toLowerCase().includes('carro')||s.toLowerCase().includes('moto')){lives--;if(lives<=0){playing=false;$('gameover').style.display='flex';solta()}}const sg=Math.sign(P.v)||1;
+Q={dir,turn,sx:-Math.sin(P.h)*sg*dir,sz:-Math.cos(P.h)*sg*dir};
+fall=FALL;P.v=a=0;say(s,FALL);t=0;me.rider.visible=false;man.visible=true;
+if(navigator.vibrate)navigator.vibrate(200)}
+function fallAnim(){const e=FALL-fall,p=Math.min(1,e/.8),up=Math.max(0,(e-1.9)/.9),sg=Q.dir<0?1:-1;
+let x=P.x+Q.sx*3*p,z=P.z+Q.sz*3*p;if(solid(x,z))x=P.x,z=P.z;
+man.position.set(x,Math.sin(Math.PI*p)*2+p*.25*(1-up),z);man.rotation.set(sg*(p<1?p*Math.PI*2.5:Math.PI/2*(1-up)),P.h,0,'YXZ');
+const f=p<1?Math.sin(e*22):0;legs[0].rotation.set(f,0,0);legs[1].rotation.set(-f,0,0);
+arms[0].rotation.set(p<1?2.4+f:0,0,0);arms[1].rotation.set(p<1?2.4-f:0,0,0);
+me.tilt.rotation.z=Math.min(1.4,e*4)*(1-up)}
+function levanta(){a=0;me.tilt.rotation.z=0;man.rotation.set(0,0,0);man.visible=false;me.rider.visible=true;livre=clock+2;if(Q.turn)P.h+=Math.PI}
+function end(){if(desafio&&t>=5){desafio=false;S.money+=200;save();say('Desafio vencido! +R$200')}
+if(t>1){const g=Math.round(t*10);S.money+=g;if(t>S.rec){S.rec=t;say('NOVO RECORDE '+t.toFixed(1)+'s  +R$'+g)}else say('+R$'+g);save()}t=0}
+function step(dt){
+const turn=(K.l?1:0)-(K.r?1:0)-(Math.abs(jx)>.15?jx:0),pull=K.g?1:Math.max(0,(jy-.25)/.75);
+if(anim){anim.p+=anim.d*dt/.9;if(anim.p>=1||anim.p<=0){foot=anim.d>0;if(foot)P={x:anim.x,z:anim.z,h:W.h,v:0};man.visible=foot;me.rider.visible=!foot;$('foot').textContent=foot?'Subir':'Descer';anim=null}return}
+if(fall>0){fall-=dt;if(fall<=0)levanta();return}
+if(foot){const m=Math.hypot(jx,jy);let s=K.a?6:K.b?-3:0;if(m>.2){const olho=P.h+camY,nh=olho+Math.atan2(-jx,-jy);camY=olho-nh;P.h=nh;s=6*m}else P.h+=turn*2.5*dt;const x=P.x-Math.sin(P.h)*s*dt,z=P.z-Math.cos(P.h)*s*dt;if(!solid(x,P.z))P.x=x;if(!solid(P.x,z))P.z=z;return}
+const max=S.moto===4?12:28+(S.motor+S.moto)*6+(S.turbo?20:0);
+if(K.a||jy<-.35)P.v+=(11+S.motor*2)*(1-Math.max(P.v,0)/max)*dt;
+if(K.b)P.v-=(P.v>0?18:4)*dt;
+if(!K.a&&!K.b&&jy>=-.35)P.v-=Math.sign(P.v)*Math.min(Math.abs(P.v),3*dt);
+P.v=Math.max(-5,P.v);
+if(pull>0&&P.v>3&&a>=0)a+=((K.a?2.45:2.05)*pull-1.3)*dt,a=Math.max(0,a);
+else if(K.rl&&P.v>5&&a<=0){a-=1.6*dt;P.v-=6*dt}
+else if(a>0)a=Math.max(0,a-(K.b?3:1.3)*dt);else a=Math.min(0,a+2*dt);
+if(a>1.25)return crash('Passou do ponto! Caiu');
+if(a<-.85)return crash('RL demais! Caiu',false,1);
+if(Math.abs(a)>.25)t+=dt*(a>.8?1.5:1)*(K.mao?1.5:1);else end();
+P.h+=turn*dt*Math.min(Math.abs(P.v)/6,1)*(a>.25?1:1.7)*Math.sign(P.v||1);
+const x=P.x-Math.sin(P.h)*P.v*dt,z=P.z-Math.cos(P.h)*P.v*dt;
+const nx=-Math.sin(P.h)*Math.sign(P.v),nz=-Math.cos(P.h)*Math.sign(P.v);
+const parede=solid(x,z)||solid(x+nx,z+nz),poste=poles.some(q=>Math.hypot(q[0]-x-nx*.8,q[1]-z-nz*.8)<.5);
+if(parede||poste){if(Math.abs(P.v)>2&&!(P.z>121&&P.x>4))return crash(poste?'Bateu no poste!':'Bateu na barreira!',true);P.v*=-.3}else{P.x=x;P.z=z}
+if(clock>livre)for(const c of cars)if(Math.abs(c.position.x-P.x)<1.3&&Math.abs(c.position.z-P.z)<2.2)return crash('Bateu no carro!',true);
+if(Math.hypot(goal.position.x-P.x,goal.position.z-P.z)<3){if(carry){const v=100+gorjeta;gorjeta=0;S.money+=v;save();say('Entrega feita! +R$'+v)}else say('Pegou o lanche! Leve até o ponto');carry=!carry;goal.material.color.set(carry?0x22ff77:0xffe000);newGoal()}}
+let stars=0,cerco=0,jail=0,veh=null,cine=0,visto=false,some=0;const cops=[cop];
+const crime=(n=1)=>{if(S.modo===1)return;stars=Math.min(10,stars+n);chase=true;some=0;say('Polícia na cola! '+'★'.repeat(Math.min(stars,5))+(stars>5?' +'+(stars-5):''),2)};
+function police(dt){if(!chase&&!foot&&Math.abs(a)>.3&&Math.hypot(P.x-cop.position.x,P.z-cop.position.z)<30)crime();
+if(stars&&cops.length<Math.min(6,2+Math.ceil(stars/2)))for(let i=cops.length;i<Math.min(6,2+Math.ceil(stars/2));i++){const c=cop.clone();sc.add(c);cops.push(c)}
+let perto=false,longe=true;cops.forEach((c,i)=>{const ativo=chase&&i<Math.ceil(stars/2);if(i)c.visible=ativo;if(!ativo)return;
+if(Math.hypot(c.position.x-P.x,c.position.z-P.z)>110)c.position.set(P.x,0,P.z-45-i*8);
+const dx=P.x-c.position.x,dz=P.z-c.position.z,d=Math.hypot(dx,dz)||1,v=(11+stars*2)*dt;
+if(d>3+i){const x=c.position.x+dx/d*v,z=c.position.z+dz/d*v;if(!solid(x,c.position.z))c.position.x=x;if(!solid(c.position.x,z))c.position.z=z}
+c.rotation.y=Math.atan2(dx,dz);if(d<6)perto=true;if(d<55)longe=false});
+siren.material.color.set(clock*6%2<1?0xff2020:0x2050ff);
+cerco=Math.max(0,Math.min(1,cerco+(perto&&(Math.abs(P.v)<8||fall>0)?dt/3:-dt/2)));
+if(chase){some=longe?some+dt:0;if(some>8){stars--;some=0;if(!stars){chase=false;S.money+=150;save();say('Despistou! +R$150')}}}
+if(cerco>=1){jail=30;cerco=0;stars=0;chase=false;larga();solta()}}
+const mc=$('map').getContext('2d');
+function minimap(){mc.fillStyle='#26303a';mc.fillRect(0,0,96,96);const k=.8,dot=(x,z,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc(48+Math.max(-42,Math.min(42,(x-P.x)*k)),48+Math.max(-42,Math.min(42,(z-P.z)*k)),r,0,7);mc.fill()};
+mc.fillStyle='#8a9099';for(let n=-120;n<=120;n+=40){mc.fillRect(48+(n-P.x)*k-3,0,6,96);mc.fillRect(0,48+(n-P.z)*k-3,96,6)}
+dot(goal.position.x,goal.position.z,carry?'#2f7':'#fe0',5);dot(cop.position.x,cop.position.z,'#f33',4);dot(P.x,P.z,'#3cf',5)}
+let sy=0,sv=0,pa=0,pump=0;
+function spring(dt){const on=!foot&&!anim&&fall<=0;
+pump-=dt;if(on&&K.m){if(pump<=0){sv-=1.6;pump=.38}}else pump=0;
+if(Math.abs(pa)>.12&&Math.abs(a)<=.12)sv-=1.5;pa=a;
+const load=on?(K.b&&P.v>1?-.05:K.a?.025:0):0;
+sv+=(-150*(sy-load*1.8)-4.5*sv)*dt;sy=Math.max(-.22,Math.min(.18,sy+sv*dt));
+me.body.position.y=sy+(on&&Math.abs(P.v)>1?Math.sin(clock*38)*.004:0);me.body.rotation.x=on&&K.b&&P.v>1?sy*.5:sy*.15}
+// Sistemas extras da atualização
+let fuelLevel=100,washed=false,actionLock=0,glassPieces=[],lives=2;
+const garageMark=new T.Mesh(new T.CylinderGeometry(3.2,3.2,.18,28),new T.MeshBasicMaterial({color:0x28df70,transparent:true,opacity:.65}));garageMark.position.set(3,.12,-22);sc.add(garageMark);
+box(8,4,8,0x35465a,3,2,-34);box(8,.25,8,0xffc928,3,4.1,-34);
+const garageNpc=new T.Group();box(.45,.8,.3,0x2366c7,0,1,0,garageNpc);box(.34,.34,.34,0xb5774f,0,1.65,0,garageNpc);garageNpc.position.set(8,0,-22);sc.add(garageNpc);
+// Janelas de vidro destacadas nas fachadas; quebram ao interagir perto.
+for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if((i+j)%2===0){const x=i*40+20,z=j*40+8;const pane=box(1.5,1.5,.12,new T.MeshPhongMaterial({color:0x83d8f5,transparent:true,opacity:.72}),x,2.2,z);glassPieces.push({mesh:pane,broken:false,x,z});}
+function nearestPed(){let best=null,dist=3.2;for(const p of peds){if(p.down)continue;const d=Math.hypot(p.g.position.x-(foot?P.x:P.x),p.g.position.z-P.z);if(d<dist){best=p;dist=d}}return best}
+function punch(){if(!playing||phone||!foot||actionLock>0)return say('Desça da moto para interagir');const p=nearestPed();if(!p)return say('Chegue perto de uma pessoa');actionLock=.8;arms[0].rotation.x=-2.4;arms[1].rotation.x=-.4;p.down=true;p.g.rotation.z=Math.PI/2;p.g.position.y=.15;say('NPC caiu! +R$10');S.money+=10;save()}
+function elbow(){if(!playing||phone||!foot||actionLock>0)return say('Desça da moto para usar o cotovelo');let g=null,d=3;for(const q of glassPieces)if(!q.broken){const n=Math.hypot(q.x-P.x,q.z-P.z);if(n<d){d=n;g=q}}if(!g)return say('Chegue perto de uma janela');g.broken=true;g.mesh.visible=false;actionLock=.8;arms[0].rotation.x=-2;say('Vidro quebrado!')}
+function arcadeShot(){if(!playing||phone||actionLock>0)return;actionLock=.35;let target=null,d=5;for(const q of glassPieces)if(!q.broken){const n=Math.hypot(q.x-P.x,q.z-P.z);if(n<d){d=n;target=q}}if(target){target.broken=true;target.mesh.visible=false;say('Janela quebrada!')}else{const c=cars.find(q=>Math.hypot(q.position.x-P.x,q.position.z-P.z)<5);if(c){c.userData.splashed=true;c.children[0].material.color.set(0x222222);say('Marca de tinta no veículo!')}else say('Lançador de tinta: sem alvo próximo')}}
+$('punch').onclick=punch;$('elbow').onclick=elbow;$('spray').onclick=arcadeShot;
+$('mapopen').onclick=()=>{$('bigmap').style.display='block';solta()};$('mapclose').onclick=()=>$('bigmap').style.display='none';
+$('orient').onclick=()=>{document.body.classList.toggle('portraitMode');$('orient').textContent=document.body.classList.contains('portraitMode')?'TELA: EM PÉ':'TELA: DEITADA';say('Gire o celular para a posição desejada',2)};
+$('online').onclick=()=>say('Modo online será adicionado com servidor multiplayer',3);
+$('garageclose').onclick=()=>$('garage').style.display='none';$('respawn').onclick=()=>{lives=2;P={x:3,z:20,h:0,v:0};a=fall=0;man.visible=false;me.rider.visible=true;$('gameover').style.display='none';playing=true;say('Você renasceu!')};
+function garageBuy(cost,fn){if(S.money<cost)return say('Dinheiro insuficiente');S.money-=cost;fn();save();$('garagetxt').textContent='Serviço concluído!';say('Serviço pago: R$'+cost)}
+$('fuel').onclick=()=>garageBuy(80,()=>fuelLevel=100);$('wash').onclick=()=>garageBuy(40,()=>{washed=true;cars.forEach(c=>{if(c.userData.splashed){c.children[0].material.color.set(rnd(cols));c.userData.splashed=false}})});$('repair').onclick=()=>garageBuy(120,()=>{if(fall>0){fall=0;levanta()} });
+function garageCheck(){const d=Math.hypot(P.x-3,P.z+22);garageMark.material.color.set(d<8?0xffff22:0x28df70);if(d<5&&$('garage').style.display!=='block'&&playing&&foot){$('garagetxt').textContent='Frentista: abastecer, lavar ou reparar.';$('garage').style.display='block';solta()}}
+function drawLargeMap(){const c=$('maplarge'),ctx=c.getContext('2d');ctx.fillStyle='#303943';ctx.fillRect(0,0,600,600);ctx.fillStyle='#777f88';for(let n=0;n<600;n+=100){ctx.fillRect(n,0,14,600);ctx.fillRect(0,n,600,14)}ctx.fillStyle='#a58b69';for(let x=25;x<600;x+=100)for(let z=25;z<600;z+=100)ctx.fillRect(x,z,65,65);const px=300+(P.x/240)*270,pz=300+(P.z/240)*270;ctx.fillStyle='#36e5ff';ctx.beginPath();ctx.arc(px,pz,9,0,7);ctx.fill();ctx.fillStyle='#27e56d';ctx.fillRect(300+(3/240)*270-6,300+(-22/240)*270-6,12,12);ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.fillText('VOCÊ',px+12,pz);ctx.fillText('GARAGEM',310,285)}
+let playing=false,phone=false,chat=-1,desafio=false,gorjeta=0;
+const solta=()=>{for(const k in K)K[k]=false;stick(0,0);olha(0,0);document.querySelectorAll('[data-k]').forEach(b=>b.classList.remove('on'))};
+const chats=[
+{n:'+55 11 90000-0001',m:'Opa, é o motoboy? Meu lanche vai demorar?',o:['Tô indo! (gorjeta de R$50)','Tô ocupado'],r:['Fechou! Pega no ponto amarelo.','Poxa, beleza.'],f:()=>gorjeta=50},
+{n:'+55 11 90000-0002',m:'Aqui é da oficina da esquina. Sobrou tinta, quer uma pintura de graça?',o:['Quero!','Valeu, deixa'],r:['Pronto, moto de cor nova.','Tranquilo.'],f:()=>{S.color=rnd([0xe11d48,0xfacc15,0x7c3aed,0x22c55e,0xf8fafc].filter(c=>c!==S.color));me.paint.color.set(S.color);save()}},
+{n:'+55 11 90000-0003',m:'Duvido tu segurar 5 segundos no grau. Vale R$200 no jogo.',o:['Aceito o desafio','Passo'],r:['Quero ver! Manda o grau.','Arregou kkk'],f:()=>desafio=true},
+{n:'+55 11 90000-0004',m:'Mãe, esqueci a chave de novo!!',o:['Número errado','Aqui não é tua mãe não kkk'],r:['Ih, foi mal!','kkkk desculpa aí']}];
+function tela(){const b=$('pbody');b.innerHTML='';$('pback').style.visibility=chat<0?'hidden':'visible';
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;b.appendChild(e);return e};
+if(chat<0){$('ptitle').textContent='WhatsApp';chats.forEach((c,i)=>{el('button',c.n+(c.esc===undefined?' • nova':'')).onclick=()=>{chat=i;tela()}});return}
+const c=chats[chat];$('ptitle').textContent=c.n;el('div',c.m,'bl');
+if(c.esc===undefined)c.o.forEach((txt,i)=>{el('button',txt).onclick=()=>{c.esc=i;if(i===0&&c.f)c.f();tela()}});
+else{el('div',c.o[c.esc],'bl eu');el('div',c.r[c.esc],'bl')}}
+const celular=v=>{phone=v;solta();$('phone').style.display=v?'flex':'none';if(v){chat=-1;$('shop').style.display='none';tela()}};
+$('cell').onclick=()=>celular(!phone);$('pclose').onclick=()=>celular(false);$('pback').onclick=()=>{chat=-1;tela()};
+$('play').onclick=()=>{$('menu').style.display='none';playing=true;solta();sound();say('Acelera e puxa o analógico pra baixo!',3)};
+// Atualização: cidade, rodovia, personalizar, ajustes e radar
+const sky=(a,b)=>{const c=document.createElement('canvas');c.width=2;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,a);g.addColorStop(.55,b);x.fillStyle=g;x.fillRect(0,0,2,128);return new T.CanvasTexture(c)};
+const CEUS=[['Dia','#3f8fe0','#bfe0f5',0xbfe0f5,.9],['Pôr do sol','#6d6bc4','#ff9a6b',0xf59a7a,.8],['Noite','#050a1c','#1d2b52',0x1d2b52,.4]];
+const hemi=sc.children.find(o=>o.isHemisphereLight);
+const helmet=new T.Mesh(new T.SphereGeometry(.26,16,12),new T.MeshPhongMaterial({color:0x15161c,shininess:90}));helmet.position.y=.03;me.head.add(helmet);box(.34,.11,.06,0x5fb6ff,0,.02,-.24,helmet);
+function aplica(){const c=CEUS[S.ceu];sc.background=sky(c[1],c[2]);sc.fog.color.set(c[3]);hemi.intensity=c[4];sun.intensity=c[4]*.6;
+helmet.visible=S.capacete&&!S.natal;me.rider.children[2].material.visible=!S.capacete&&!S.natal;me.shirt.color.set(S.camisa);man.children[0].material.color.set(S.camisa);me.paint.color.set(S.color);
+R.setPixelRatio(Math.min(devicePixelRatio,S.hd?1.5:1));size();if(S.natal)aplicaNatal()}
+const prox=(l,v)=>l[(l.indexOf(v)+1)%l.length];
+function painel(titulo,itens){const o=$('opt');o.innerHTML='<b>'+titulo+'</b>';for(const[n,f]of[...itens(),['Fechar',null]]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!f){o.style.display='none';return}f();aplica();save();painel(titulo,itens)};o.appendChild(b)}o.style.display='block'}
+$('custom').onclick=()=>painel('PERSONALIZAR',()=>[['Trocar cor da moto',()=>S.color=prox([0x1597e5,0xe11d48,0xfacc15,0x111111,0x7c3aed,0xf8fafc,0x22c55e],S.color)],['Trocar cor da blusa',()=>S.camisa=prox([0x17a34a,0x15161c,0x2563eb,0xdc2626,0xf4f4f4,0xf97316],S.camisa)],[S.capacete?'Usar boné':'Usar capacete',()=>S.capacete=!S.capacete]]);
+$('cfg').onclick=()=>painel('AJUSTES',()=>[['Céu: '+CEUS[S.ceu][0],()=>S.ceu=(S.ceu+1)%3],['Som: '+(S.som?'ligado':'desligado'),()=>S.som=!S.som],['Gráfico: '+(S.hd?'bonito':'leve'),()=>S.hd=!S.hd]]);
+$('home').onclick=()=>{playing=false;solta();$('menu').style.display='flex';$('play').textContent='CONTINUAR'};
+function placa(txt,x,y,z,cor='#c2185b'){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle=cor;g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText(txt,128,43);const p=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));p.position.set(x,y,z);p.scale.set(6,1.5,1);sc.add(p)}
+['Padaria','Lan House','Mercadinho','Açaí','Barbearia','Oficina do Zé','Lanchonete','Sorveteria'].forEach((n,i)=>placa(n,(i%4-2)*40+20,4,((i/4|0)*2-1)*40+8.2,['#c2185b','#1565c0','#2e7d32','#6a1b9a'][i%4]));
+function arvore(x,z){box(.4,1.6,.4,0x6b4636,x,.8,z);for(let i=0;i<2;i++){const m=new T.Mesh(new T.ConeGeometry(1.8-i*.4,2.6,7),M(0x2e8b45));m.position.set(x,2.6+i*1.3,z);sc.add(m)}}
+const grassG=new T.Mesh(new T.BoxGeometry(400,.2,360),new T.MeshPhongMaterial({map:grassTex,color:0x57b84a}));grassG.position.set(0,-.16,370);sc.add(grassG);box(12,.2,400,0x3d4048,0,-.04,320);
+for(let z=124;z<515;z+=8)box(.3,.02,3,0xffd21f,0,.08,z);
+for(let z=150;z<510;z+=13){if([180,280,380].every(h=>Math.abs(z-h)>10))arvore(-9-Math.random()*8,z);if(HZ.every(h=>Math.abs(z+6-h)>11))arvore(9+Math.random()*8,z+6)}
+for(let i=-4;i<=4;i++){const m=new T.Mesh(new T.ConeGeometry(34,30+i*i%5*7,8),M(0x4f8f6a));m.position.set(i*42,12,540);sc.add(m)}
+placa('BR  Serra do Sol',-8,4.5,135,'#1565c0');
+const NOMES=['Casa simples','Sobrado azul','Mansão'],PRECO=[0,1500,4000],COR=[0xd9663b,0x3b6fb6,0xe9e2d0],PISO=[0xb98a57,0x8d6e52,0xdedbd2];
+const portoes=HZ.map((z,i)=>{const c=COR[i];box(10,.2,14,0x8b8f96,11,.02,z);box(14,.2,14,PISO[i],23,.03,z);
+box(.4,2.4,14.4,c,30.2,1.2,z);box(24,2.4,.4,c,18,1.2,z-7.2);box(24,1,.4,c,18,.5,z+7.2);
+for(const q of[-1,1])box(.3,1.6,5.3,c,16,.8,z+q*4.35);
+placa(NOMES[i],6,5,z-5,'#2e7d32');placa('Garagem',11,3.2,z-7,'#37474f');
+return box(.25,2.4,14,0x5a616e,5.8,1.2,z)});
+const aqui=()=>HZ.findIndex((z,i)=>S.casas.includes(i)&&P.x>0&&P.x<30&&Math.abs(P.z-z)<9);
+$('gate').onclick=()=>{const i=aqui();if(i<0)return;if(gates[i]&&P.x>4.4&&P.x<7.5)return say('Saia da frente do portão');gates[i]=!gates[i];say(gates[i]?'Portão aberto':'Portão fechado')};
+// móveis: [largura,altura,fundo,cor,x,y,z]
+const CAT={Cama:[300,[[2,.5,3,0x7a4b2a,0,.35,0],[1.9,.25,2.9,0x4a78d0,0,.72,0],[1.4,.2,.6,0xffffff,0,.95,-1],[2,1.2,.2,0x7a4b2a,0,.7,-1.5]]],
+'Sofá':[250,[[3,.6,1.2,0xc0392b,0,.4,0],[3,.9,.3,0xa93226,0,1,-.5],[.3,.5,1.2,0xa93226,-1.5,.9,0],[.3,.5,1.2,0xa93226,1.5,.9,0]]],
+Mesa:[120,[[2,.15,1.4,0x9c6b3f,0,1,0],[.2,1,.2,0x5d3f24,-.8,.5,0],[.2,1,.2,0x5d3f24,.8,.5,0]]],
+Cadeira:[50,[[.8,.15,.8,0x9c6b3f,0,.6,0],[.8,.9,.15,0x9c6b3f,0,1.1,-.35],[.6,.6,.6,0x5d3f24,0,.3,0]]],
+TV:[400,[[2,.6,.7,0x333333,0,.3,0],[2.4,1.3,.15,0x111111,0,1.3,0],[2.2,1.1,.05,0x3aa0e0,0,1.3,.1]]],
+Geladeira:[350,[[1.1,2.2,1,0xe8ecef,0,1.1,0],[.08,.8,.08,0x777777,.35,1.4,.55]]],
+'Fogão':[200,[[1.1,1.1,1,0xd0d3d6,0,.55,0],[.8,.05,.7,0x111111,0,1.13,0]]],
+'Guarda-roupa':[220,[[2,2.3,.8,0x6b4226,0,1.15,0],[.05,2.1,.05,0x222222,0,1.15,.43]]],
+Planta:[30,[[.6,.6,.6,0xb5651d,0,.3,0],[1,1,1,0x2e8b45,0,1.1,0]]],
+Tapete:[80,[[3,.06,2,0x7c3aed,0,.16,0]]]};
+let pecas=[],sel=null,casa=0,arrasta=false;
+function cria(d,i){const g=new T.Group();for(const[w,h,p,c,x,y,z]of CAT[d[0]][1])box(w,h,p,c,x,y,z,g);g.position.set(d[1],0,HZ[i]+d[2]);g.rotation.y=d[3];g.userData={d,i};sc.add(g);pecas.push(g);return g}
+for(const i in S.moveis)S.moveis[i].forEach(d=>cria(d,+i));
+const marca=new T.Mesh(new T.RingGeometry(1.7,2,24),new T.MeshBasicMaterial({color:0xffe000,side:2,depthTest:false}));marca.rotation.x=-Math.PI/2;marca.visible=false;sc.add(marca);
+function poe(x,z){const d=sel.userData.d;d[1]=Math.max(7,Math.min(29,Math.round(x*2)/2));d[2]=Math.max(-6,Math.min(6,Math.round((z-HZ[casa])*2)/2));sel.position.set(d[1],0,HZ[casa]+d[2])}
+const ray=new T.Raycaster(),chao=new T.Plane(new T.Vector3(0,1,0),0),pt=new T.Vector3();
+const mira=e=>{ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);return ray.ray.intersectPlane(chao,pt)};
+R.domElement.onpointerdown=e=>{if(!deco||!mira(e))return;const h=ray.intersectObjects(pecas.filter(g=>g.userData.i===casa),true)[0];
+if(h){sel=h.object.parent;arrasta=true;R.domElement.setPointerCapture(e.pointerId)}else if(sel){poe(pt.x,pt.z);save()}};
+R.domElement.onpointermove=e=>{if(deco&&arrasta&&mira(e))poe(pt.x,pt.z)};
+R.domElement.onpointerup=R.domElement.onpointercancel=()=>{if(arrasta){arrasta=false;save()}};
+function loja(){const o=$('opt');o.innerHTML='<b>LOJA DE MÓVEIS · R$'+S.money+'</b>';
+for(const n of[...Object.keys(CAT),'Fechar']){const b=document.createElement('button');b.textContent=CAT[n]?n+' · R$'+CAT[n][0]:n;b.onclick=()=>{o.style.display='none';if(!CAT[n])return;if(S.money<CAT[n][0])return say('Grana curta');S.money-=CAT[n][0];const d=[n,23,0,0];(S.moveis[casa]=S.moveis[casa]||[]).push(d);sel=cria(d,casa);save();say('Arraste para o lugar')};o.appendChild(b)}o.style.display='block'}
+function decorar(v){deco=v;sel=null;arrasta=false;solta();document.body.classList.toggle('deco',v);$('opt').style.display='none';if(v)say('Toque num móvel e arraste',3)}
+$('decor').onclick=()=>{const i=aqui();if(i<0||fall>0||anim)return;casa=i;P.v=a=0;decorar(true)};
+$('dloja').onclick=loja;$('dok').onclick=()=>decorar(false);
+$('dgira').onclick=()=>{if(!sel)return say('Escolha um móvel');sel.rotation.y=sel.userData.d[3]+=Math.PI/2;save()};
+$('dvende').onclick=()=>{if(!sel)return say('Escolha um móvel');const d=sel.userData.d,l=S.moveis[casa];l.splice(l.indexOf(d),1);S.money+=CAT[d[0]][0]/2|0;sc.remove(sel);pecas.splice(pecas.indexOf(sel),1);sel=null;save();say('Vendido pela metade do preço')};
+function imoveis(){const o=$('casas');o.innerHTML='';HZ.forEach((z,i)=>{const tem=S.casas.includes(i),b=document.createElement('button');b.textContent=NOMES[i]+(tem?' · Ir':' · R$'+PRECO[i]);
+b.onclick=()=>{if(!tem){if(S.money<PRECO[i])return say('Faltam R$'+(PRECO[i]-S.money));S.money-=PRECO[i];S.casas.push(i);save();say(NOMES[i]+' é sua!');return imoveis()}$('bigmap').style.display='none';$('reset').click();gates[i]=true;P={x:2,z,h:-Math.PI/2,v:0}};o.appendChild(b)})}
+$('mapopen').addEventListener('click',imoveis);
+const radares=[[0,-60],[40,60],[-80,20]];for(const[x,z]of radares){box(.3,4,.3,0x333333,x+6.8,2,z);box(1,.7,.8,0xffc400,x+6.8,4,z);placa('Radar 60',x+6.8,5.4,z,'#b71c1c')}
+let espera=0,naBR=false;
+function extra(dt,roda,kmh){HZ.forEach((z,i)=>gates[i]=S.casas.includes(i)&&Math.abs(P.z-z)<9&&P.x>-2&&P.x<13);portoes.forEach((p,i)=>p.position.y+=((gates[i]?4.4:1.2)-p.position.y)*Math.min(1,dt*5));
+const i=aqui();$('gate').style.display='none';$('decor').style.display=i<0?'none':'';$('gate').textContent=i>=0&&gates[i]?'Fechar portão':'Abrir portão';
+marca.visible=deco&&!!sel;if(marca.visible)marca.position.set(sel.position.x,.3,sel.position.z);
+if(deco){const d=Math.max(14,15/cam.aspect);cam.position.set(18,d,HZ[casa]+d*.5);cam.lookAt(18,0,HZ[casa]);if((msgT-=dt)<0)$('msg').textContent=''}
+const up=K.mao&&!foot&&fall<=0;me.arm.rotation.x+=((up?2.3:0)-me.arm.rotation.x)*Math.min(1,dt*10);
+if(!roda)return;espera-=dt;
+if(!foot&&fall<=0&&espera<=0&&kmh>60&&radares.some(q=>Math.abs(P.x-q[0])<7&&Math.abs(P.z-q[1])<3)){espera=4;S.money=Math.max(0,S.money-100);save();say('Quebrada: multa de R$100 por velocidade',3)}
+if(P.z>135!==naBR){naBR=P.z>135;if(naBR)say('BR, rumo à Serra do Sol',3)}}
+aplica();
+// Atualização: cena inicial, garagem, roubo, lojas, contatos e mais móveis
+const extras2={Poltrona:[180,[[1.3,.6,1.2,0x2e7d32,0,.4,0],[1.3,1,.3,0x1b5e20,0,1,-.5]]],Estante:[140,[[2,2.4,.5,0x8d5a3b,0,1.2,0],[1.8,.3,.1,0xe6b43c,0,1.5,.27]]],'Luminária':[60,[[.1,2,.1,0x333333,0,1,0],[.7,.5,.7,0xfff2a8,0,2.1,0]]],Pia:[150,[[1.4,1,.8,0xf4f4f4,0,.5,0],[.8,.1,.5,0x7ab8d8,0,1.05,0]]],'Vaso sanitário':[120,[[.7,.5,.9,0xffffff,0,.3,0],[.7,.8,.25,0xffffff,0,.8,-.4]]],Banheira:[450,[[2.4,.7,1.2,0xffffff,0,.4,0],[2.1,.1,.9,0x6ec6f0,0,.77,0]]],Computador:[600,[[1.8,.1,.9,0x444444,0,.9,0],[1,.7,.08,0x111111,0,1.4,-.2],[.1,.9,.8,0x444444,.8,.45,0]]],'Mesa de centro':[90,[[1.5,.1,.9,0x6b4226,0,.55,0],[1.2,.5,.6,0x222222,0,.25,0]]],'Criado-mudo':[50,[[.7,.7,.7,0x9c6b3f,0,.35,0]]],Videogame:[500,[[1.2,.4,.6,0x555555,0,.2,0],[.5,.2,.5,0x111111,0,.5,0]]],'Aquário':[260,[[1.6,.8,.7,0x222222,0,.4,0],[1.5,.8,.6,0x39b7e8,0,1.2,0]]],'Caixa de som':[170,[[.7,1.6,.7,0x1b1b1b,0,.8,0],[.4,.4,.05,0x999999,0,1.1,.36]]],Churrasqueira:[220,[[1.3,1,.8,0xa23b2a,0,.5,0],[.5,1.4,.5,0x7a2b1f,0,1.7,-.1]]],Sinuca:[800,[[2.8,.2,1.6,0x0f7a43,0,1,0],[2.4,.9,1.2,0x5d3f24,0,.45,0]]]};
+Object.assign(CAT,extras2);
+for(const[n,[p,m]]of Object.entries(CAT))for(const[v,c]of[['preto',0x1c1c22],['rosa',0xe85a9b],['azul',0x2563eb]])CAT[n+' '+v]=[p+20,m.map((q,i)=>i?q:[q[0],q[1],q[2],c,q[4],q[5],q[6]])];
+for(const i in S.moveis)S.moveis[i].forEach(d=>{if(!pecas.some(g=>g.userData.d===d))cria(d,+i)});
+function menu(tit,l){solta();const o=$('opt');o.innerHTML='<b>'+tit+' · R$'+S.money+'</b>';for(const[n,f]of[...l,['Fechar']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{o.style.display='none';if(f)f()};o.appendChild(b)}o.style.display='block'}
+const paga=(v,f)=>{if(S.money<v)return say('Grana curta');S.money-=v;f();save();say('Comprado!')};
+const carro=new T.Group();box(1.9,.7,3.6,0xc0392b,0,.75,0,carro);box(1.7,.6,1.8,0x26374d,0,1.4,.2,carro);for(const x of[-.95,.95])for(const z of[-1.2,1.2])box(.3,.7,.7,0x111111,x,.35,z,carro);me.g.add(carro);carro.visible=false;
+const paradas=[[5,0],[-35,40],[45,-40],[-5,70]].map(([x,z])=>{const b=bike(0x555a66);b.rider.visible=false;b.g.position.set(x,0,z);return b.g});
+function larga(){veh=null;carro.visible=false;me.tilt.visible=true}
+function rouba(tipo,obj){veh=tipo;foot=false;anim=null;man.visible=false;P={x:obj.position.x,z:obj.position.z,h:P.h,v:0};me.rider.visible=true;me.tilt.visible=tipo==='moto';carro.visible=tipo==='carro';
+if(tipo==='carro')obj.position.z=-118;else{obj.visible=false;setTimeout(()=>obj.visible=true,60000)}
+$('foot').textContent='Descer';
+const visto=cops.some(c=>c.visible&&Math.hypot(c.position.x-P.x,c.position.z-P.z)<30),n=(S.silenc?0:tipo==='carro'?2:1)+(visto?2:0);
+say('Leve pra sua garagem!',3);if(n)crime(n)}
+let puz=false;
+function tenta(tipo,obj){puz=true;solta();const CORES=[['Vermelho','#dc2626'],['Azul','#2563eb'],['Verde','#16a34a'],['Amarelo','#ca8a04']];
+const ordem=Array.from({length:tipo==='carro'?5:4},()=>Math.random()*4|0),o=$('puz');let passo=0,pode=false;
+o.innerHTML='<b></b><div></div><div id="fios"></div>';const[tit,luz,fios]=o.children;o.style.display='flex';
+const sai=()=>{puz=false;o.style.display='none';o.innerHTML=''};
+CORES.forEach(([n,c],i)=>{const b=document.createElement('button');b.textContent=n;b.style.background=c;b.onclick=()=>{if(!pode)return;
+if(i!==ordem[passo]){sai();say('Alarme disparou!');return crime(1)}
+tit.textContent='Fio '+(++passo)+' de '+ordem.length;if(passo===ordem.length){sai();rouba(tipo,obj)}};fios.appendChild(b)});
+const x=document.createElement('button');x.textContent='Desistir';x.onclick=sai;o.appendChild(x);
+tit.textContent='Decore a ordem dos fios';let k=0;
+const mostra=()=>{if(!luz.isConnected)return;if(k===ordem.length*2){pode=true;luz.style.background='';tit.textContent='Sua vez';return}
+luz.style.background=k%2?'':CORES[ordem[k/2]][1];luz.textContent=k%2?'':CORES[ordem[k/2]][0];k++;setTimeout(mostra,k%2?550:250)};setTimeout(mostra,600)}
+function entrega(){const t=veh,val=t==='carro'?900:500,fim=()=>{larga();stars=0;chase=false;save()};
+menu('Veículo roubado',[['Vender inteiro · R$'+val,()=>{S.money+=val;fim()}],['Desmanchar em peças',()=>{S.pecas+=t==='carro'?8:5;fim();say('Peças guardadas')}]])}
+const MOTOS=[['Popular 160',0,0x1597e5],['Trail 300',2000,0xe11d48],['Esportiva 600',5000,0x22c55e],['Big 1000 / Turbo',9000,0x111111],['Bicicleta',500,0x2ecc71]];
+function garagem(){menu('Minha garagem',[...MOTOS.map(([n,p,c],i)=>{const tem=S.motos.includes(i);return[n+(S.moto===i?' (usando)':tem?' · usar':' · R$'+p),()=>{const usa=()=>{S.moto=i;S.color=c;me.paint.color.set(c);save()};tem?usa():paga(p,()=>{S.motos.push(i);usa()})}]}),
+...S.motos.filter(i=>i&&i!==S.moto).map(i=>['Vender '+MOTOS[i][0]+' · R$'+MOTOS[i][1]*.6,()=>{S.money+=MOTOS[i][1]*.6;S.motos.splice(S.motos.indexOf(i),1);save()}]),
+['Vender '+S.pecas+' peças · R$'+S.pecas*120,()=>{S.money+=S.pecas*120;S.pecas=0;save()}]])}
+const LOJAS=[[180,'Loja de Móveis',0x8e44ad],[280,'Conveniência',0x2e7d32],[380,'Loja de Roupas',0xc2185b]];
+for(const[z,n,c]of LOJAS){box(16,.2,14,0xd8d2c4,-14,.03,z);box(.4,3,14,c,-22,1.5,z);for(const q of[-7,7])box(16,3,.4,c,-14,1.5,z+q);box(1,1.2,5,0x6b4226,-18,.6,z);for(const q of[-5,5])box(5,2,1,0x9c6b3f,-14,1,z+q);placa(n,-7,4.5,z,'#111')}
+function compra(i){if(i===0)menu('Móveis (vão pra casa 1)',Object.keys(CAT).map(n=>[n+' · R$'+CAT[n][0],()=>paga(CAT[n][0],()=>{const d=[n,20,0,0];(S.moveis[0]=S.moveis[0]||[]).push(d);cria(d,0)})]));
+else if(i===1)menu('Conveniência',[[S.silenc?'Silenciador de sinal (você tem)':'Silenciador de sinal · R$400',()=>{if(!S.silenc)paga(400,()=>S.silenc=true)}],['Galão de gasolina · R$60',()=>paga(60,()=>fuelLevel=100)],['Kit de vida · R$200',()=>paga(200,()=>lives++)]]);
+else menu('Roupas',[0x15161c,0x2563eb,0xdc2626,0xf4f4f4,0xf97316,0x7c3aed].map((c,k)=>[['Preta','Azul','Vermelha','Branca','Laranja','Roxa'][k]+' · R$90',()=>paga(90,()=>{S.camisa=c;aplica()})]))}
+const MODOS=['Normal','Livre (sem polícia)','Rico'];
+$('modo').onclick=()=>{S.modo=(S.modo+1)%3;if(S.modo===2)S.money+=50000;if(S.modo===1){stars=0;chase=false}$('modo').textContent='MODO: '+MODOS[S.modo];save()};$('modo').textContent='MODO: '+MODOS[S.modo];
+// Códigos de trapaça
+$('codes').onclick=()=>{
+  const o=$('opt');o.innerHTML='<b>CÓDIGOS</b><input id="codein" placeholder="Digite o código" style="width:90%;padding:10px;margin:8px 0;border-radius:10px;border:0;font:inherit"><button id="codeok">Ativar</button><button id="codeclose">Fechar</button>';
+  o.style.display='block';
+  $('codeclose').onclick=()=>o.style.display='none';
+  $('codeok').onclick=()=>{
+    const c=($('codein').value||'').trim().toLowerCase();
+    if(c==='123kaio'){stars=10;chase=true;some=0;say('10 ESTRELAS! Polícia atrás de você!',3);crime(0)}
+    else if(c==='134'){S.natal=true;aplicaNatal();save();say('Personagem natalino ativado! 🎄',3)}
+    else if(c==='182'){S.turbo=true;S.motor=3;S.moto=3;S.color=0xff0000;me.paint.color.set(0xff0000);if(!S.motos.includes(3))S.motos.push(3);save();say('MOTO TURBO liberada! 🔥',3)}
+    else say('Código inválido');
+    o.style.display='none';
+  };
+};
+function aplicaNatal(){
+  if(!S.natal){
+    if(me.head.userData.natalHat)me.head.userData.natalHat.visible=false;
+    return;
+  }
+  S.camisa=0xdc2626;
+  me.shirt.color.set(0xdc2626);
+  man.children[0].material.color.set(0xdc2626);
+  if(!me.head.userData.natalHat){
+    const hat=new T.Group();
+    const base=new T.Mesh(new T.CylinderGeometry(.22,.26,.12,12),new T.MeshPhongMaterial({color:0xdc2626,shininess:40}));
+    base.position.y=.22;hat.add(base);
+    const top=new T.Mesh(new T.ConeGeometry(.18,.35,10),new T.MeshPhongMaterial({color:0xdc2626,shininess:40}));
+    top.position.y=.42;hat.add(top);
+    const pom=new T.Mesh(new T.SphereGeometry(.08,8,8),new T.MeshPhongMaterial({color:0xffffff}));
+    pom.position.y=.6;hat.add(pom);
+    const white=new T.Mesh(new T.TorusGeometry(.24,.04,8,16),new T.MeshPhongMaterial({color:0xffffff}));
+    white.position.y=.16;white.rotation.x=Math.PI/2;hat.add(white);
+    me.head.add(hat);me.head.userData.natalHat=hat;
+  }
+  me.head.userData.natalHat.visible=true;
+  helmet.visible=false;
+}
+// Caixa de som / YouTube
+$('sombox').onclick=()=>{
+  const o=$('opt');
+  o.innerHTML='<b>CAIXA DE SOM 🔊</b><p style="font-size:12px;color:#aaa">Cole o link do YouTube</p><input id="ytin" placeholder="https://youtube.com/watch?v=..." style="width:90%;padding:10px;margin:6px 0;border-radius:10px;border:0;font:inherit" value="'+(S.yturl||'')+'"><button id="ytplay">Tocar</button><button id="ytstop">Parar</button><button id="ytclose">Fechar</button>';
+  o.style.display='block';
+  $('ytclose').onclick=()=>o.style.display='none';
+  $('ytstop').onclick=()=>{const y=$('ytplayer');y.innerHTML='';S.yturl='';save();say('Música parada',2)};
+  $('ytplay').onclick=()=>{
+    let url=($('ytin').value||'').trim();
+    if(!url)return say('Cole um link');
+    let id='';
+    const m=url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+    if(m)id=m[1];
+    else if(/^[a-zA-Z0-9_-]{11}$/.test(url))id=url;
+    if(!id)return say('Link inválido do YouTube');
+    S.yturl=url;save();
+    const y=$('ytplayer');
+    y.innerHTML='<iframe width="200" height="100" src="https://www.youtube.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'&controls=1&modestbranding=1" allow="autoplay; encrypted-media" style="position:fixed;bottom:10px;right:10px;z-index:50;border-radius:8px;border:2px solid #fff" allowfullscreen></iframe>';
+    say('Tocando na caixa de som! 🔊',2);
+    o.style.display='none';
+  };
+};
+// Aplica natal se já salvo
+if(S.natal)setTimeout(aplicaNatal,500);
+if(S.turbo){S.motor=Math.max(S.motor,3);}
+const soco=$('punch').onclick;$('punch').onclick=()=>{const antes=S.money;soco();if(S.money>antes)crime()};
+const jogar=$('play').onclick;$('play').onclick=()=>{jogar();if(!visto){visto=true;cine=7}};$('pular').onclick=()=>cine=.01;
+let acao=null;$('act').onclick=()=>acao&&acao();
+const telaBase=tela;tela=()=>{telaBase();if(chat>=0)return;const b=$('pbody'),el=(tag,txt,f)=>{const e=document.createElement(tag);e.textContent=txt;e.onclick=f;b.appendChild(e);return e};
+S.contatos.forEach(([n,num])=>el('button',n+' · '+num,()=>{b.innerHTML='';el('div','Você: E aí, bora dar um grau?').className='bl eu';el('div',n+': '+rnd(['Bora!','Hoje não dá, mano','Tô chegando','Só se for agora'])).className='bl';el('button','Voltar',()=>tela())}));
+el('button','+ Adicionar número',()=>{b.innerHTML='';const n=el('input',''),t=el('input','');n.placeholder='Nome';t.placeholder='Número';t.type='tel';el('button','Salvar',()=>{if(!n.value||!t.value)return say('Preencha nome e número');S.contatos.push([n.value,t.value]);save();tela()})})};
+function extra2(dt){const cls=document.body.classList;cls.toggle('cine',cine>0);
+if(cine>0){cine-=dt;const cama=(S.moveis[0]||[]).find(d=>d[0].startsWith('Cama'))||[0,24,-4],x=cama[1],z=137+cama[2],de=cine<3.5;
+man.visible=true;me.rider.visible=false;man.position.set(x+(de?1.6:0),de?0:1,de?z:z+.9);man.rotation.set(de?0:-Math.PI/2,0,0);arms.forEach(m=>m.rotation.x=cine<3.5&&cine>2?3:0);
+cam.position.set(x+4,de?3:4.5,z+4);cam.lookAt(x,1,z);$('msg').textContent=de?'Bora pra garagem... hoje tem grau':'Zzz... o despertador tocou';
+if(cine<=0){man.rotation.set(0,0,0);foot=true;W={x:10,z:135,h:Math.PI/2};P={x:11,z:139,h:Math.PI/2,v:0};$('foot').textContent='Subir';$('msg').textContent='';say('Suba na moto e saia pelo portão',3);msgT=3}}
+if(jail>0){jail-=dt;if(jail<=0){jail=0;$('reset').click()}}
+$('jail').style.display=jail?'flex':'none';$('jail').textContent=jail?'PRESO · '+Math.ceil(jail)+'s':'';
+$('wanted').textContent='★'.repeat(stars);$('bar').style.display=cerco>0?'block':'none';$('bar').firstChild.style.width=cerco*100+'%';
+acao=null;let txt='';const casaI=aqui(),loja=LOJAS.findIndex(([z])=>P.x<-7&&P.x>-22&&Math.abs(P.z-z)<7);
+if(!deco&&!jail&&cine<=0&&fall<=0&&!anim){if(casaI>=0&&P.x<16){txt=veh?'Vender / desmanchar':'Garagem';acao=veh?entrega:garagem}
+else if(loja>=0){txt='Comprar';acao=()=>compra(loja)}
+else if(foot&&!veh){const c=cars.find(q=>Math.hypot(q.position.x-P.x,q.position.z-P.z)<3.5),m=paradas.find(q=>q.visible&&Math.hypot(q.position.x-P.x,q.position.z-P.z)<3);if(c||m){txt=c?'Roubar carro':'Roubar moto';acao=()=>tenta(c?'carro':'moto',c||m)}}}
+$('act').style.display=acao?'block':'none';$('act').textContent=txt}
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;clock+=dt;
+const roda=playing&&!phone&&!deco&&!jail&&!puz&&!(cine>0);if(veh){K.rl=K.g=false;jy=Math.min(jy,0);a=0}if(!roda)clock-=dt;
+if(roda){step(dt);spring(dt);police(dt);lights();traffic(dt);walk(dt);garageCheck();if(!foot&&Math.abs(P.v)>1)fuelLevel=Math.max(0,fuelLevel-dt*.08);if(fuelLevel<=0&&!foot)P.v=0;if(actionLock>0)actionLock-=dt}else{lights();walk(0)}
+const b=foot||anim?W:P;me.g.position.set(b.x,0,b.z);me.g.rotation.y=b.h;
+const pz=a>=0?.8:-.8,cs=Math.cos(a),sn=Math.sin(a);me.tilt.rotation.x=a;me.tilt.position.set(0,.49-.49*cs+pz*sn,pz-.49*sn-pz*cs);
+if(fall>0)fallAnim();
+else if(anim){const p=Math.max(0,Math.min(1,anim.p)),e=p*p*(3-2*p),s=1-e,hop=Math.sin(Math.PI*e);
+man.position.set(W.x+(anim.x-W.x)*e,.25*s+.45*hop,W.z+(anim.z-W.z)*e);man.rotation.y=W.h;
+legs[0].rotation.set(1.2*s,0,-.2*s+1.3*hop);legs[1].rotation.set(1.2*s,0,.2*s+.3*hop);arms.forEach(m=>m.rotation.x=1.1*s)}
+else{const w=foot&&(K.a||K.b||Math.hypot(jx,jy)>.2)?Math.sin(clock*9)*.7:0;man.position.set(P.x,0,P.z);man.rotation.y=P.h;legs[0].rotation.set(w,0,0);legs[1].rotation.set(-w,0,0);arms[0].rotation.x=-w;arms[1].rotation.x=w}
+const fp=view===0&&!veh&&!foot&&!anim&&fall<=0;me.head.visible=!fp;me.rider.children[2].visible=!fp;me.rider.children[0].visible=!fp;
+if(roda){camY-=rx*2.5*dt;camP=Math.max(-.6,Math.min(2,camP+ry*1.8*dt));if(!foot&&!rx&&!ry&&Math.abs(P.v)>3){camY=Math.atan2(Math.sin(camY),Math.cos(camY))*(1-dt*2);camP*=1-dt*2}}
+const fx=-Math.sin(P.h+camY),fz=-Math.cos(P.h+camY),up=Math.max(a,0);
+if(fp){cam.position.set(P.x-fx*.45,2.15+up*.7+sy*.7,P.z-fz*.45);cam.lookAt(P.x+fx*6,.6-camP*4+up*3.5+Math.min(a,0)*4,P.z+fz*6)}
+else if(view===2){cam.position.set(P.x-fz*4.5,2+camP*3,P.z+fx*4.5);cam.lookAt(P.x,1.2+up,P.z)}
+else{cam.position.set(P.x-fx*5,3.2+camP*3,P.z-fz*5);cam.lookAt(P.x+fx*3,1.2,P.z+fz*3)}
+if(roda&&(msgT-=dt)<0)$('msg').textContent=Math.abs(a)>.25?(a>0?'GRAU ':'RL ')+t.toFixed(1)+'s':'';
+const kmh=Math.round(Math.abs(P.v)*4),gear=P.v<-.1?'R':kmh<2?'N':Math.min(5,1+kmh/25|0);
+$('hud').innerHTML=(foot?'A pé':kmh+' km/h · '+gear)+'<br>R$'+S.money+' · ♥ '+lives+' · Gasolina '+Math.round(fuelLevel)+'%<br>Recorde '+S.rec.toFixed(1)+'s';
+me.dash(kmh,String(gear));
+if(fall>0){cam.position.x+=Math.sin(clock*60)*Math.max(0,fall-FALL+.4);}
+if(gain){osc.frequency.value=45+(kmh%25)*4+kmh*.6;gain.gain.value=foot||!roda||!S.som?0:K.a?.05:.02}
+extra(dt,roda,kmh);extra2(dt);minimap();if($('bigmap').style.display==='block')drawLargeMap();R.render(sc,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

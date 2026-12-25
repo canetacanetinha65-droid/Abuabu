@@ -1,7 +1,7 @@
-# Abuabu — REDECAMERA
+# Abuabu — Corta Giro
 
-Jogo de combate AR servido como site estático: https://abuabu-honta7yd.manus.space
+Jogo 3D de moto servido como site estático: https://abuabu-honta7yd.manus.space
 
-O jogo usa Tailwind, Font Awesome, Tone.js e Firebase via CDN. O jogador entra apenas com um nome, salvo neste navegador, sem senha ou conta. O treino local funciona sem Firebase; salas online dependem da configuração Firebase, que não veio no HTML enviado. O jogo solicita acesso à câmera durante o uso.
+O jogo enviado pelo usuário é para um jogador e salva o progresso localmente no mesmo navegador. Não pede login, senha ou conta e não usa foto de capa. Three.js é carregado por CDN. O botão “Modo Online” ainda é um aviso; partidas e salas com código não estão implementadas e o jogo atual não usa Firebase.
 
-Para testar localmente: `python3 -m http.server 3000 --directory public`.
+Para testar localmente na cópia do GitHub: `python3 -m http.server 3000`.
